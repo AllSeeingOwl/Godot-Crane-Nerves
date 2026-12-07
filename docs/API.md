@@ -61,6 +61,7 @@ Scene changes between the menus and levels, and the win/lose screens.
 - `restart_level()`: Reloads the current level.
 - `go_to_main_menu()`: Unpauses, clears stress and returns to the main menu.
 - On `GameState.level_won` it shows the overlay's "exam passed" screen (or "full exam complete" after level 9); on `GameState.game_over` it shows "exam failed" with the reason.
+- `result_screen_delay: float` (1.2 s): How long it waits before showing either screen, so the patient's reaction (a 3D flop, say) plays out before the pause. Nothing is shown if the scene changed meanwhile.
 
 ### `AudioManager` (`scripts/Singletons/AudioManager.gd`)
 Music, room ambience, sound effects, the heart-monitor beep and captions. See [Audio](AUDIO.md) for what plays when and how sounds are made.
@@ -100,15 +101,36 @@ Every level script extends this (`Node2D`).
 **Methods:**
 - `_ready()`: Sets `GameState.current_level_id`, clears stress and the game-over flag, connects the stress bar, adds a `LevelOverlay`, and calls `AudioManager.enter_level()`. Levels that override `_ready()` must call `super()`.
 - `get_play_area_size() -> Vector2`: Size of the area the level lays out in (1152x648 by default).
-- `draw_backdrop()` / `draw_hud_bands(top_h, bottom_h)`: Draw the shared exam room and the bands behind HUD text (see PatientKit below).
+- `add_exam_stage() -> ExamStage3D`: Puts the 3D exam room behind the level (call it before `super._ready()`); the level keeps drawing its HUD on top. Used by Level 8.
+- `draw_backdrop()` / `draw_hud_bands(top_h, bottom_h)`: Draw the shared 2D exam room and the bands behind HUD text (see PatientKit below).
 - `react(face, seconds)` / `patient_face(base) -> Dictionary`: Short patient reactions layered over a level's base expression.
 - `win_level()`: Calls `GameState.win_level()`.
 - `lose_level(reason)`: Calls `GameState.lose_level(reason)`. For a special failure sound and line, call `AudioManager.set_failure(...)` first.
 
+## 3D Exam Stage
+
+### `ExamStage3D` (`scripts/stage/exam_stage_3d.gd`)
+A `SubViewportContainer` with its own 3D world: the doctor's office, a `PatientRagdoll` sitting on the table, a camera on the doctor's side (with gentle mouse parallax), and two gloved hands.
+
+- `patient: PatientRagdoll`, `camera: Camera3D`, `office: Node3D`, `hands: Array[Node3D]` ([0] screen-left, [1] screen-right).
+- `place_hand(index, at, from_direction, pressure)`: Shows a glove at a world point, with its sleeve running off toward `from_direction`; pressure (0-100) squashes the glove.
+- `hide_hands()`, `set_framing([eye, look_at])`, `to_screen(world) -> Vector2` (for 2D overlays).
+
+### `PatientRagdoll` (`scripts/Character/PatientRagdoll.gd`)
+Extends `RagdollCharacter`. A seated active ragdoll built in code: frozen legs, and a torso, head, clavicles and arms that are rigid bodies held up by "muscles" (spring-damper torques toward a target pose). Weak or switched-off muscles let parts flop under real physics.
+
+- `tone`, `stress`, `strain`, `smile` (0-1): Muscle strength and the face (flush, brows, mouth).
+- `set_shrug(side, amount)` (side 0 = left, 1 = right; amount -1..1), `set_head_turn(amount)` (+1 = toward screen-right).
+- `set_muscle_offset(part, basis)`, `set_muscle_strength(part, strength)`, `set_joint_locked(joint, locked)`.
+- `poke(part, impulse)`: A shove; the muscles pull it back.
+- `go_limp(parts = [])`: Switch muscles off (all, plus the arm joints, when empty). `reset_pose()` undoes it.
+- `part_point(part) -> Vector3`: A part's world position (a clavicle's outer tip).
+- It never adds stress itself; levels decide that.
+
 ## Level Art
 
 ### `PatientKit` (`scripts/art/patient_kit.gd`)
-Static drawing helpers used by every level; there are no image assets. See [Architecture](ARCHITECTURE.md#level-art-patientkit).
+Static drawing helpers used by the 2D levels (all but Level 8); there are no image assets. See [Architecture](ARCHITECTURE.md#level-art-patientkit).
 
 - `draw_room(canvas, size)`: Exam-room backdrop.
 - `draw_hud_bands(canvas, size, top_h, bottom_h)`: Translucent bands behind HUD text.

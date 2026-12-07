@@ -46,7 +46,20 @@ func get_play_area_size() -> Vector2:
 	return size if size != Vector2.ZERO else Vector2(1152, 648)
 
 
-## Draws the shared exam-room backdrop. Call first in a level's _draw().
+## Puts the 3D exam room (office + ragdoll patient) behind the level, filling the play area.
+## The level's own _draw() and UI stay on top. Returns the stage to pose each frame.
+func add_exam_stage() -> ExamStage3D:
+	var layer := CanvasLayer.new()
+	layer.name = "Stage3D"
+	layer.layer = -1
+	add_child(layer)
+	var stage := ExamStage3D.new()
+	stage.size = get_play_area_size()
+	layer.add_child(stage)
+	return stage
+
+
+## Draws the shared 2D exam-room backdrop. Call first in a level's _draw() (2D levels).
 func draw_backdrop() -> void:
 	PatientKit.draw_room(self, get_play_area_size())
 

@@ -6,7 +6,7 @@ This document describes the high-level system design, data flow, and interaction
 
 Godot-Crane-Nerves is a Godot 4.1 game ported from a React prototype. It is a physics-based comedy game where the player performs cranial nerve exams. The primary mechanic revolves around managing "stress" and correctly executing deliberately awkward controls.
 
-**Current state:** the 9 playable levels are 2D (`Node2D`) scenes drawn in code with the shared PatientKit art. A 3D doctor's office (`scenes/environments/doctors_office.tscn`), a ragdoll character (`scenes/player/RagdollCharacter.tscn`) and a 3D test scene (`scenes/Main.tscn` with `scripts/player.gd`) exist, but no level uses them yet. Moving the levels onto them is planned (see [PROGRESS.md](../PROGRESS.md)).
+**Current state:** the 9 playable levels are `Node2D` scenes. Level 8 (Accessory) is the 3D pilot: it shows the 3D doctor's office (`scenes/environments/doctors_office.tscn`) with a physics ragdoll patient (`PatientRagdoll`) through `ExamStage3D`, and draws its HUD in 2D on top. The other 8 levels still use the 2D PatientKit art; moving them onto the stage is planned (see [PROGRESS.md](../PROGRESS.md)). The old 3D test scene (`scenes/Main.tscn` with `scripts/player.gd`) is not used by the game.
 
 The architecture emphasizes:
 - **Global State Management:** Autoloads track the current level, stress, unlocks and saved progress.
@@ -40,6 +40,17 @@ Each level (e.g. `scenes/levels/Level1_Olfactory.tscn` + `scripts/levels/Level1_
 Stress is the core fail state. Levels add stress every frame or on events.
 - **Triggers:** Moving too fast, wrong choices, bumping the patient, taking too long.
 - **Threshold:** When stress reaches 100, `GameState` triggers the lose condition with the level's failure reason. Some levels also have instant failures (poking an eye, inducing vomiting).
+
+## The 3D Exam Stage
+
+`BaseLevel.add_exam_stage()` adds an `ExamStage3D` in a `CanvasLayer` at layer -1, so it sits behind everything the level draws. The stage is a `SubViewportContainer` whose `SubViewport` has `own_world_3d`, so it has its own 3D physics world, separate from anything else in the scene.
+
+Inside it:
+- The office scene, re-lit for a close shot, with its static people hidden. A box collider stands in for the table top, plus a floor.
+- `PatientRagdoll`, an **active ragdoll**. Each muscle applies a PD torque (`stiffness × angle error − damping × relative spin`, capped, scaled by the body's inertia) toward a target pose, plus a torque that holds up the weight of everything it carries; the opposite torque goes to the parent body. The shoulders, elbows and wrists are welded `Generic6DOFJoint3D`s; unlocking them lets the arm hang. The legs are frozen (he is sitting). Ragdoll bodies are on collision layer 2 and only collide with the world (layer 1), not each other.
+- A camera on the doctor's side, and two gloved hands the level places each frame.
+
+A level drives it each frame: it sets the patient's pose and face from its own mechanic, places the hands, and on a catastrophe switches muscles off so the patient flops. `LevelManager` waits `result_screen_delay` before showing the result screen (which pauses the tree and so stops physics), so the flop can be seen.
 
 ## Level Art: PatientKit
 

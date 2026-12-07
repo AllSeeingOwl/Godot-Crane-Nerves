@@ -34,3 +34,8 @@ func test_starting_a_level_clears_game_over():
 	assert_false(GameState.is_game_over, "Starting a level should clear the game over flag")
 	assert_eq(GameState.stress, 0.0, "Starting a level should reset stress")
 	level.free()
+
+func test_result_screens_wait_for_the_reaction():
+	assert_gt(_level_manager.result_screen_delay, 0.0, "Result screens wait a moment")
+	_level_manager.result_screen_delay = 0.0
+	assert_true(await _level_manager._wait_for_result_screen(), "No delay: show straight away")

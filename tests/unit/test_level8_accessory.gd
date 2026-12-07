@@ -122,3 +122,33 @@ func test_twitch_kicks_patient_force() -> void:
 	var total: float = absf(level.twitch[0]) + absf(level.twitch[1])
 	assert_gt(total, 0.0, "A twitch adds force to one side")
 	assert_gt(level.twitch_timer, 0.0, "Next twitch is scheduled")
+
+
+func test_level_shows_the_3d_exam_room() -> void:
+	assert_not_null(level.stage, "Level 8 is drawn in the 3D exam room")
+	assert_not_null(level.stage.patient, "...with the ragdoll patient")
+
+
+func test_shrug_poses_the_ragdoll_and_hands() -> void:
+	_set_forces([20.0, 20.0], [50.0, 50.0])
+	level._update_stage()
+	var clavicle: Dictionary = level.stage.patient.muscles["ClavicleL"]
+	assert_ne(clavicle["offset"], Basis(), "Displacement becomes a shrug")
+	assert_true(level.stage.hands[0].visible, "Left glove on the shoulder")
+	assert_true(level.stage.hands[1].visible, "Right glove on the shoulder")
+
+
+func test_dislocation_makes_that_shoulder_flop() -> void:
+	_set_forces([100.0, 0.0], [0.0, 0.0])
+	level.step(0.1)
+	var patient: PatientRagdoll = level.stage.patient
+	assert_eq(patient.muscles["ClavicleL"]["strength"], 0.0, "The popped shoulder goes limp")
+	assert_eq(patient.muscles["ClavicleR"]["strength"], 1.0, "The other one doesn't")
+
+
+func test_neck_catastrophe_makes_him_flop() -> void:
+	level.phase = Level8Accessory.Phase.TURN_LEFT
+	_set_forces([100.0, 0.0], [0.0, 0.0])
+	level.step(0.1)
+	assert_eq(level.phase, Level8Accessory.Phase.FAILED, "Wrenching the neck fails")
+	assert_eq(level.stage.patient.muscles["Head"]["strength"], 0.0, "He goes limp")
