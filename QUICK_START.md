@@ -26,7 +26,7 @@ cd Godot-Crane-Nerves
 1. In the Godot editor, locate the `FileSystem` panel (usually bottom left).
 2. Press **F5** (or click the Play icon in the top right) to run the project. It starts at the main menu (`scenes/ui/main_menu.tscn`).
 3. To jump into one level, open it from `scenes/levels/` (e.g. `Level1_Olfactory.tscn`) and press **F6** to run only that scene. This skips the level lock.
-4. Only Level 1 is open in a new game; each level you pass unlocks the next. Progress saves automatically. Use **Reset Progress** on the level select screen to start over.
+4. Only Level 1 is open in a new game; each level you pass unlocks the next. Progress saves automatically. Use **Reset Progress** on the level select screen to start over. To jump to any level while testing, press **Ctrl+Shift+U** on the level select screen (developer backdoor; not saved).
 
 ## 4. Running the Tests
 ```bash

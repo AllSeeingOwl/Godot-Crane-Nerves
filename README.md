@@ -58,7 +58,7 @@ To run, test, and contribute to this project, you will need:
 2. Click the **Play Project** button (`F5`) to start from the main menu, or open a level scene (e.g. `scenes/levels/Level1_Olfactory.tscn`) and click **Play Current Scene** (`F6`) to jump straight into it.
 3. Use the editor's debugging tools to inspect physics, stress parameters, and variables as you interact with the game.
 
-**Saved progress:** in the game, only Level 1 is open at first; passing a level unlocks the next, and progress is saved to `user://game_state.save` (in Godot, **Project -> Open User Data Folder**). Use **Reset Progress** on the level select screen, or delete that file, to start over. Playing a level scene directly with `F6` skips the lock.
+**Saved progress:** in the game, only Level 1 is open at first; passing a level unlocks the next, and progress is saved to `user://game_state.save` (in Godot, **Project -> Open User Data Folder**). Use **Reset Progress** on the level select screen, or delete that file, to start over. Playing a level scene directly with `F6` skips the lock. **Developer backdoor:** press **Ctrl+Shift+U** on the level select screen to open every level for this session (marked `[DEV]`); it isn't saved and doesn't mark anything passed. Press it again to turn it off.
 
 **Running the tests:** install Godot 4.1.3, then run `GODOT=/path/to/godot ./run_tests.sh`. It downloads the GUT test addon into `addons/gut` (gitignored) on first run. CI also runs `gdlint` (`pip install "gdtoolkit==4.*"`). Tests save to a separate throwaway file, so they never touch your progress.
 

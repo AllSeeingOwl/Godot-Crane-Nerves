@@ -60,3 +60,39 @@ func test_refreshing_twice_does_not_repeat_the_passed_mark():
 	_open_screen()
 	_screen.refresh()
 	assert_eq(_button(1).text.count("[PASSED]"), 1, "The mark is added once")
+
+
+func _press_dev_shortcut() -> void:
+	var key := InputEventKey.new()
+	key.keycode = KEY_U
+	key.ctrl_pressed = true
+	key.shift_pressed = true
+	key.pressed = true
+	_screen._unhandled_key_input(key)
+
+
+func test_dev_shortcut_opens_every_level_without_saving():
+	_open_screen()
+	_press_dev_shortcut()
+	assert_true(GameState.dev_unlock_all, "Ctrl+Shift+U turns the backdoor on")
+	for level_id in range(1, GameState.MAX_LEVEL_ID + 1):
+		assert_false(_button(level_id).disabled, "Level %d is open" % level_id)
+	assert_string_ends_with(_button(8).text, "[DEV]", "Backdoor-opened levels are marked")
+	assert_eq(GameState.highest_unlocked_level, 1, "Real progress is untouched")
+	assert_false(GameState.is_level_completed(8), "Nothing is marked passed")
+	assert_false(FileAccess.file_exists(GameState.save_path), "Nothing is saved")
+
+
+func test_dev_shortcut_toggles_back_off():
+	_open_screen()
+	_press_dev_shortcut()
+	_press_dev_shortcut()
+	assert_false(GameState.dev_unlock_all, "Pressing it again turns it off")
+	assert_true(_button(8).disabled, "Level 8 is locked again")
+	assert_eq(_button(8).text.find("[DEV]"), -1, "The marker goes away")
+
+
+func test_dev_unlock_still_rejects_unknown_levels():
+	GameState.dev_unlock_all = true
+	assert_false(GameState.is_level_unlocked(0), "Below the first level")
+	assert_false(GameState.is_level_unlocked(GameState.MAX_LEVEL_ID + 1), "Past the last level")

@@ -39,6 +39,7 @@ Stress, the current level, level unlocks and saved progress.
 - `lose_level(reason = "")`: Sets `is_game_over` and emits `game_over` with `reason`, or the level's default reason.
 - `next_level() -> bool`: Moves to the next level and clears stress. Returns false on the last level.
 - `is_level_unlocked(level_id) -> bool`: Whether the player may start `level_id`.
+- `dev_unlock_all: bool`: Developer backdoor. While true every level counts as unlocked. Never saved; `reset_state()` turns it off.
 - `is_level_completed(level_id) -> bool`: Whether `level_id` has been passed.
 - `reset_state()`: Resets everything in memory. The save file is left alone.
 - `reset_progress()`: Resets everything and deletes the save file.
@@ -152,6 +153,7 @@ Added to every level by `BaseLevel._ready()`.
 
 ### Level select (`scenes/ui/level_select.gd`)
 - Level 1 is always open. Locked levels are disabled with a "Pass level N to unlock" tooltip; passed levels show `[PASSED]`.
+- **Ctrl+Shift+U** (`toggle_dev_unlock()`) toggles `GameState.dev_unlock_all`; levels it opens show `[DEV]`.
 - `refresh()`: Re-reads progress from `GameState` and updates every button.
 - **Reset Progress** asks for confirmation, then calls `GameState.reset_progress()`.
 
