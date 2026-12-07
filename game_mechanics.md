@@ -1,5 +1,7 @@
 # Cranial Nerve Crisis: Game Mechanics
 
+> **Historical note:** this describes the early 3D testbed (`scenes/Main.tscn`, `scripts/player.gd`), which is still in the repo but isn't part of the game. The playable levels are 2D scenes; see [docs/GAMEPLAY.md](docs/GAMEPLAY.md) for how they play and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how they're built. The stress meter described in section 4 has since been built as the `GameState` autoload.
+
 This document outlines the core foundational mechanics implemented for the Godot migration of Cranial Nerve Crisis.
 
 ## 1. Player Movement

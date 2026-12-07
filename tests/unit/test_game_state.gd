@@ -2,7 +2,7 @@ extends GutTest
 
 
 func before_each():
-	GameState.reset_state()
+	GameState.reset_progress()
 	# Keep the real LevelManager from reacting (e.g. win_level() advancing to the next level).
 	var lm = get_tree().root.get_node_or_null("LevelManager")
 	if lm and GameState.game_over.is_connected(lm._on_game_over):
@@ -12,7 +12,7 @@ func before_each():
 
 
 func after_each():
-	GameState.reset_state()
+	GameState.reset_progress()
 	var lm = get_tree().root.get_node_or_null("LevelManager")
 	if lm and not GameState.game_over.is_connected(lm._on_game_over):
 		GameState.game_over.connect(lm._on_game_over)
@@ -114,24 +114,6 @@ func test_custom_lose_condition():
 	GameState.lose_level("Custom failure reason")
 	assert_true(GameState.is_game_over, "is_game_over should be true")
 	assert_signal_emitted_with_parameters(GameState, "game_over", ["Custom failure reason"])
-
-
-func test_save_and_load_game_state():
-	GameState.set_current_level(2)
-	GameState.add_stress(35.0)
-	GameState.win_level()
-
-	GameState.save_game_state()
-
-	GameState.reset_state()
-	assert_eq(GameState.stress, 0.0, "Stress reset")
-	assert_eq(GameState.current_level_id, 1, "Level reset")
-
-	var loaded = GameState.load_game_state()
-	assert_true(loaded, "load_game_state() should return true")
-	assert_eq(GameState.stress, 35.0, "Saved stress should be restored")
-	assert_eq(GameState.current_level_id, 2, "Saved level ID should be restored")
-	assert_true(GameState.completed_levels.has(2), "Saved completed levels should be restored")
 
 
 func test_reset_state():

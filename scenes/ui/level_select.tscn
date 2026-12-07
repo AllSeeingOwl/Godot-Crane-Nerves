@@ -163,7 +163,21 @@ size_flags_vertical = 3
 text = "9. XII. Hypoglossal
 Difficulty: Nightmare"
 
-[node name="BackButton" type="Button" parent="MarginContainer/VBoxContainer"]
+[node name="BottomRow" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
 layout_mode = 2
-size_flags_horizontal = 4
+alignment = 1
+theme_override_constants/separation = 40
+
+[node name="BackButton" type="Button" parent="MarginContainer/VBoxContainer/BottomRow"]
+layout_mode = 2
 text = "BACK TO TERMINAL"
+
+[node name="ResetButton" type="Button" parent="MarginContainer/VBoxContainer/BottomRow"]
+layout_mode = 2
+text = "RESET PROGRESS"
+
+[node name="ResetDialog" type="ConfirmationDialog" parent="."]
+title = "Reset progress?"
+size = Vector2i(420, 140)
+ok_button_text = "Reset"
+dialog_text = "Forget every passed exam and lock levels 2-9 again?"
