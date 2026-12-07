@@ -88,5 +88,6 @@ The 12 cranial nerves are covered by 9 levels (III, IV and VI share one; IX and 
     *   **Steps:** Hold the tip still on five targets in order: stick it out, then left, right, left, right (0.6 seconds each).
     *   **Twist:** Like real XII nerve palsy, each patient's tongue drifts to one random side, so you have to aim against the drift.
     *   **Hazards:** Stretching past the tongue's reach or whipping it around (spit everywhere) adds stress. Curling it back into the throat makes the patient gurgle; too far and they swallow it: instant Game Over.
+    *   **3D:** A close-up of the 3D patient's face. The tongue is a 3D tongue on the ragdoll's head; curling it back makes him tip his head back and choke, whipping it jolts his head, and swallowing it makes him slump.
 
 *   **After Level 9:** Passing the last level shows a "full exam complete" screen. Extra narrative levels ("The Crisis", "Night Shift", "The Debrief") were floated in the prototype but aren't in the design document and haven't been built.

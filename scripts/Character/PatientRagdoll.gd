@@ -34,6 +34,11 @@ const PANTS := Color(0.24, 0.28, 0.34)
 const SHOE := Color(0.13, 0.13, 0.15)
 const HAIR := Color(0.25, 0.17, 0.1)
 const DARK := Color(0.08, 0.06, 0.06)
+const LIP := Color(0.72, 0.36, 0.36)
+const MOUTH_DARK := Color(0.25, 0.05, 0.07)
+const TEETH := Color(0.96, 0.94, 0.88)
+## Centre of the mouth opening on the face, in the head's local space.
+const MOUTH: Vector3 = Vector3(0, -0.06, 0.122)
 
 ## Body parts: name -> shape spec. Capsules go from "a" to "b" (cap centres) with radius "r".
 ## "leg" parts are frozen: he's sitting, only the upper body moves.
@@ -137,6 +142,8 @@ var stress: float = 0.0
 var strain: float = 0.0
 ## Face: 0 = neutral, 1 = smiling.
 var smile: float = 0.0
+## 0 = closed, 1 = wide open (for the tongue exam).
+var mouth_open: float = 0.0
 
 ## Muscle state, by part name: {body, parent, rest (Basis, parent-relative), offset (Basis),
 ## strength (0-1), inertia (scalar)}.
@@ -146,6 +153,7 @@ var _skin_material: StandardMaterial3D
 var _brow_l: MeshInstance3D
 var _brow_r: MeshInstance3D
 var _mouth: MeshInstance3D
+var _open_mouth: Node3D
 var _rng := RandomNumberGenerator.new()
 var _gravity: Vector3 = (
 	Vector3.DOWN * float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.8))
@@ -353,6 +361,15 @@ func _process(_delta: float) -> void:
 		brow.rotation.z = sign * frown * 0.35
 	_mouth.scale = Vector3(1.0 + smile * 0.4 - frown * 0.2, 1.0 + frown * 1.6, 1.0)
 	_mouth.position.y = -0.055 + smile * 0.006
+	var open := clampf(mouth_open, 0.0, 1.0)
+	_open_mouth.visible = open > 0.01
+	_mouth.visible = not _open_mouth.visible
+	_open_mouth.scale = Vector3(1.0, maxf(open, 0.01), 1.0)
+
+
+## World position of the centre of the mouth opening.
+func mouth_point() -> Vector3:
+	return head.global_transform * MOUTH
 
 
 # --- Building ---
@@ -439,6 +456,8 @@ func _build_face(head: Node3D) -> void:
 	)
 	(_mouth.mesh as BoxMesh).size = Vector3(0.06, 0.012, 0.02)
 	head.add_child(_mouth)
+	_open_mouth = _build_open_mouth()
+	head.add_child(_open_mouth)
 	var nose := _face_part(SphereMesh.new(), Vector3(0, -0.012, r), 0.022, SKIN)
 	nose.material_override = _skin_material
 	head.add_child(nose)
@@ -452,6 +471,25 @@ func _build_face(head: Node3D) -> void:
 	hair.position = Vector3(0, r * 0.38, -0.02)
 	hair.material_override = _material(HAIR)
 	head.add_child(hair)
+
+
+## The wide-open mouth: lips around a dark cavity with a row of top teeth. Scaled in y by
+## mouth_open; hidden when closed.
+func _build_open_mouth() -> Node3D:
+	var mouth := Node3D.new()
+	mouth.name = "OpenMouth"
+	mouth.position = MOUTH
+	mouth.visible = false
+	var lips := _face_part(SphereMesh.new(), Vector3(0, 0, -0.006), 1.0, LIP)
+	lips.scale = Vector3(0.05, 0.036, 0.012)
+	mouth.add_child(lips)
+	var cavity := _face_part(SphereMesh.new(), Vector3(0, 0, -0.003), 1.0, MOUTH_DARK)
+	cavity.scale = Vector3(0.042, 0.029, 0.012)
+	mouth.add_child(cavity)
+	var teeth := _face_part(BoxMesh.new(), Vector3(0, 0.022, 0.006), 0.0, TEETH)
+	(teeth.mesh as BoxMesh).size = Vector3(0.05, 0.008, 0.008)
+	mouth.add_child(teeth)
+	return mouth
 
 
 func _face_part(mesh: Mesh, pos: Vector3, radius: float, color: Color) -> MeshInstance3D:
