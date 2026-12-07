@@ -8,8 +8,9 @@
 - Game HUD per level (stress bar, level info) and a shared `LevelOverlay`: Restart / Menu buttons, Esc pause menu, and exam passed / failed / complete screens
 - Level Manager (`LevelManager`) for level routing and transitions
 - Base Level template (`BaseLevel`)
-- Base Enemy and Projectile templates
-- "Skinny Guy" ragdoll physics model
+- Saved progress and level unlocks: passing a level unlocks the next and autosaves; the level select shows locked / passed levels and can reset progress
+- "Skinny Guy" ragdoll physics model (built and tested, not yet used by any level)
+- 3D doctor's office scene (built, not yet used by any level)
 - Level 1: Olfactory (Smell) - QWER/AD finger & arm controls with speed/proximity stress tracking
 - Level 2: Optic (Vision) - Independently steered eyeballs (WASD / Arrows / gamepad sticks) read a shaky Snellen chart with double vision
 - Level 3: Eye Movement - QWOP/OP arm controls tracing 'H' pattern
@@ -22,11 +23,15 @@
 - GUT test suite runs in CI
 - Shared code-drawn art (PatientKit): exam-room backdrop and an expressive patient used by all 9 levels
 
-## In-Progress Features
+## Not Started / To Do
 - Wiring the 3D doctor's office backdrop and ragdoll characters into the levels (levels currently use the 2D PatientKit exam room)
 - "The Thick Girl" physics model and jiggle physics
-- ASMR audio soundscape, deadpan dialogue, and absurdist SFX
+- Character select (Skinny Guy / Thick Girl for both doctor and patient)
+- ASMR audio soundscape, deadpan dialogue, and absurdist SFX (no audio exists yet)
 - "Window of Distraction" environmental vignettes
+- Settings menu (the main menu button is a placeholder)
+- A full-exam run through all 9 levels with an end-of-run summary
+- Level 1 controls still differ from the design doc (vial picking + laggy mouse rather than per-finger Q/W/E/R grasping)
 
 ## Blockers
 - None at this time.

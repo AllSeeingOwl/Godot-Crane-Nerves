@@ -4,42 +4,39 @@ This document describes the high-level system design, data flow, and interaction
 
 ## Overview
 
-Godot-Crane-Nerves is a 3D Godot 4.x game ported from a React prototype. It is a physics-based comedy game where the player performs cranial nerve exams. The primary mechanic revolves around managing "stress" and correctly executing complex controls under difficult physics conditions.
+Godot-Crane-Nerves is a Godot 4.1 game ported from a React prototype. It is a physics-based comedy game where the player performs cranial nerve exams. The primary mechanic revolves around managing "stress" and correctly executing deliberately awkward controls.
+
+**Current state:** the 9 playable levels are 2D (`Node2D`) scenes drawn in code with the shared PatientKit art. A 3D doctor's office (`scenes/environments/doctors_office.tscn`), a ragdoll character (`scenes/player/RagdollCharacter.tscn`) and a 3D test scene (`scenes/Main.tscn` with `scripts/player.gd`) exist, but no level uses them yet. Moving the levels onto them is planned (see [PROGRESS.md](../PROGRESS.md)).
 
 The architecture emphasizes:
-- **Global State Management:** To keep track of the current level, overall game state, and player stress.
-- **Level Modules:** Each level is encapsulated in its own scene and logic, allowing levels to be developed and tested independently.
-- **Physics-Driven Gameplay:** Most mechanics rely on Godot's physics engine (`CharacterBody3D`, `RigidBody3D`, `Area3D`) for the intense and comedic interactions.
-- **UI Overlay:** A generic HUD (Heads-Up Display) overlaying the 3D game world.
+- **Global State Management:** Autoloads track the current level, stress, unlocks and saved progress.
+- **Level Modules:** Each level is its own scene and script, so levels can be developed and tested independently.
+- **Shared Level Plumbing:** `BaseLevel` gives every level the stress bar, the restart/pause/result overlay, and the shared art.
 
 ## High-Level Components
 
-### 1. Game State (`GameEngine`)
-The equivalent of the prototype's `GameEngine.tsx` is typically managed via an Autoload (Singleton) in Godot, e.g., `GameState.gd`. This tracks:
-- Current level ID.
-- Global stress level (0-100).
-- Level transition logic (win/lose conditions).
-- Pause/Quit state.
+### 1. Game State (`GameState` autoload)
+The equivalent of the prototype's `GameEngine.tsx`. `scripts/Singletons/GameState.gd` tracks:
+- The current level ID and the patient's stress (0-100).
+- Win/lose: `win_level()` and `lose_level(reason)`, plus the `level_won` and `game_over` signals.
+- Progress: which levels are unlocked and passed.
 
-### 2. Main Scene Structure
-The main scene acts as the container. It instances:
-- The **3D Environment** (`DoctorsOffice3D`), providing the visual backdrop.
-- The **Current Level Scene**, instantiated dynamically based on the current `LevelId`.
-- The **HUD/UI Layer**, drawn over the 3D scene.
+### 2. Saved Progress
+`GameState` saves progress to `user://game_state.save` (JSON) every time a level is passed, and loads it when the game starts. Only progress is saved (current level, highest unlocked level, passed levels), not stress. Level 1 is always open; each other level unlocks when the one before it is passed. The level select screen shows locked and passed levels and has a Reset Progress button. See [API](API.md#gamestate-scriptssingletonsgamestategd) for the format.
 
-### 3. Level Architecture
-Each level (e.g., `Level1_Olfactory.tscn`) is its own sub-scene. They share a common structure but contain unique mechanics:
-- **Level Controller Script:** Manages the win condition logic and sends stress updates to the `GameState`.
-- **Physics Objects:** Interactable objects that the player controls or reacts to.
-- **Specific UI:** Elements unique to the level (like instructions or mini-games).
+### 3. Scene Flow (`LevelManager` autoload)
+The game starts at the main menu (`scenes/ui/main_menu.tscn`), then the level select (`scenes/ui/level_select.tscn`), then a level. `scripts/level_manager.gd` swaps scenes with `change_scene_to_file()` and, when a level is won or lost, shows the result screen on the level's `LevelOverlay`.
 
-### 4. Patient Stress System
-Stress is the core fail state. It's updated 60 times per second (via `_process` or `_physics_process` in Godot).
-- **Triggers:** Physics collisions, failing to perform an action in time, making incorrect choices.
-- **Threshold:** When stress reaches 100, the `GameState` triggers the lose condition and passes the relevant failure reason.
+### 4. Level Architecture
+Each level (e.g. `scenes/levels/Level1_Olfactory.tscn` + `scripts/levels/Level1_Olfactory.gd`) extends `BaseLevel`:
+- **Level script:** Reads input, runs the mechanic in `_process`, draws itself in `_draw()`, sends stress to `GameState`, and calls `win_level()` / `lose_level()`.
+- **`UI` CanvasLayer:** Level-specific labels and the stress bar.
+- **`LevelOverlay`:** Added at runtime by `BaseLevel`: Restart / Menu buttons, Esc pause menu, and the passed / failed / complete screens.
 
-### 5. Camera System
-The camera requires special handling to replicate the prototype's mouse-tracking "sway" or specific fixed perspectives. A central `Camera3D` is typically updated by player inputs.
+### 5. Patient Stress System
+Stress is the core fail state. Levels add stress every frame or on events.
+- **Triggers:** Moving too fast, wrong choices, bumping the patient, taking too long.
+- **Threshold:** When stress reaches 100, `GameState` triggers the lose condition with the level's failure reason. Some levels also have instant failures (poking an eye, inducing vomiting).
 
 ## Level Art: PatientKit
 
@@ -57,15 +54,18 @@ The project renders at a 1152x648 base resolution and scales to the window (`can
 
 ```mermaid
 graph TD
-    Input[Player Input] --> Level[Level Controller]
-    Level --> Physics[Godot Physics Engine]
-    Physics --> Interactions[Object Interactions]
-    Interactions --> Level
-    Level --> |Stress Delta| GameState[GameState Singleton]
-    GameState --> |Stress >= 100| Lose[Trigger Lose State]
-    Level --> |Goal Met| GameState
-    GameState --> |Next Level| SceneChanger[Scene Manager]
-    GameState --> |Stress Updates| HUD[HUD/UI]
+    Input[Player Input] --> Level[Level script]
+    Level --> |add_stress| GameState[GameState autoload]
+    GameState --> |stress_changed| HUD[Level stress bar]
+    GameState --> |Stress >= 100: game_over| LevelManager[LevelManager autoload]
+    Level --> |Goal met: win_level| GameState
+    GameState --> |Autosave| Save[(user://game_state.save)]
+    Save --> |Load at startup| GameState
+    GameState --> |level_won| LevelManager
+    LevelManager --> Overlay[LevelOverlay result screens]
+    Overlay --> |Next / Retry / Menu| LevelManager
+    GameState --> |Unlocked / passed levels| Select[Level select]
+    Select --> |load_level| LevelManager
 ```
 
 ## Migration Considerations (React to Godot)

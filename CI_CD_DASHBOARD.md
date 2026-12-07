@@ -4,10 +4,14 @@ This dashboard provides an overview of the continuous integration and continuous
 
 ## Workflow Status
 
-*Note: Replace `your-username/Godot-Crane-Nerves` with your actual repository to see live status badges.*
-
 | Workflow | Status Badge | Description | Links |
 | :--- | :--- | :--- | :--- |
+| **Godot CI/CD** (`ci.yml`) | [![Godot CI/CD](https://github.com/AllSeeingOwl/Godot-Crane-Nerves/actions/workflows/ci.yml/badge.svg)](https://github.com/AllSeeingOwl/Godot-Crane-Nerves/actions/workflows/ci.yml) | Pushes to `main` / `develop` and PRs to `main`: `gdlint`, the GUT test suite, then exports for all platforms (artifacts uploaded to the run). | [View Runs](https://github.com/AllSeeingOwl/Godot-Crane-Nerves/actions/workflows/ci.yml) |
+| **Godot Web Export & Deploy** (`godot-web-export.yml`) | [![Web Export](https://github.com/AllSeeingOwl/Godot-Crane-Nerves/actions/workflows/godot-web-export.yml/badge.svg)](https://github.com/AllSeeingOwl/Godot-Crane-Nerves/actions/workflows/godot-web-export.yml) | Pushes to `main` (or run by hand): exports the Web build and publishes it to the `gh-pages` branch for GitHub Pages. | [View Runs](https://github.com/AllSeeingOwl/Godot-Crane-Nerves/actions/workflows/godot-web-export.yml) |
+
+*Disabled:* `godot-ci.yml` (release builds with changelogs and GitHub Releases) and `nightly-build.yml` are parked in `.github/disabled_workflows/` and don't run. Move one back to `.github/workflows/` to turn it on.
+
+--- | :--- | :--- | :--- |
 | **Godot CI/CD** | [![Godot CI/CD](https://github.com/your-username/Godot-Crane-Nerves/actions/workflows/ci.yml/badge.svg)](https://github.com/your-username/Godot-Crane-Nerves/actions/workflows/ci.yml) | Fast pipeline for `develop` and PRs to `main`. Focuses on fast feedback, linting, and basic export checks. | [View Runs](https://github.com/your-username/Godot-Crane-Nerves/actions/workflows/ci.yml) |
 | **Godot Build and Export (Release)** | [![Godot Build and Export](https://github.com/your-username/Godot-Crane-Nerves/actions/workflows/godot-ci.yml/badge.svg)](https://github.com/your-username/Godot-Crane-Nerves/actions/workflows/godot-ci.yml) | Comprehensive pipeline on `main`. Runs tests, builds for all platforms, generates changelogs, and creates GitHub Releases. | [View Runs](https://github.com/your-username/Godot-Crane-Nerves/actions/workflows/godot-ci.yml) |
 | **Nightly Build** | [![Nightly Godot Build](https://github.com/your-username/Godot-Crane-Nerves/actions/workflows/nightly-build.yml/badge.svg)](https://github.com/your-username/Godot-Crane-Nerves/actions/workflows/nightly-build.yml) | Runs daily at 02:00 UTC. Full test suite and export process to catch regressions or unstable dependencies early. | [View Runs](https://github.com/your-username/Godot-Crane-Nerves/actions/workflows/nightly-build.yml) |
@@ -17,8 +21,7 @@ This dashboard provides an overview of the continuous integration and continuous
 ## Performance Benchmarks
 
 Performance metrics are now automatically generated during workflow runs and appear in the GitHub Actions **Step Summary** view.
-* **Test Phase Duration:** Found under the "Build & Test" job summary.
-* **Export Duration:** Found under individual export jobs (Windows, Linux, macOS, Web).
+* **Export Duration:** Found in the "Export All Platforms" job summary of `ci.yml`.
 
 Monitor these metrics for unexpected increases in build times, which may indicate bloated assets, inefficient code compilation, or runner issues.
 
@@ -54,4 +57,4 @@ When a pipeline fails, check the GitHub Actions logs for the specific step that 
 
 ### Notifications
 
-Pipeline failures on the `ci.yml`, `godot-ci.yml`, and `nightly-build.yml` workflows will attempt to send a Slack notification. Ensure the repository has the `SLACK_WEBHOOK` secret configured appropriately.
+Export failures in the `ci.yml` workflow will attempt to send a Slack notification. Ensure the repository has the `SLACK_WEBHOOK` secret configured appropriately.

@@ -8,7 +8,8 @@ This document outlines the core game mechanics, rules, and player interactions f
 3. Every mistake, rough movement, or failure to perform tasks in time increases the patient's **Stress**.
 4. **Win Condition:** Complete the specific objective for the current nerve exam before stress reaches 100.
 5. **Lose Condition:** The patient's stress reaches 100, resulting in failure ("Patient got too stressed!"), or a level-specific catastrophe (poking an eye, inducing vomiting...).
-6. **Between levels:** Passing shows an "Exam passed" screen (Next Level / Restart / Main Menu); failing shows the reason (Retry / Main Menu). Every level also has Restart and Menu buttons in the top left, and **Esc** pauses.
+6. **Progress:** Level 1 is always open. Passing a level unlocks the next one in the level select, where passed levels are marked `[PASSED]`. Progress is saved automatically each time you pass a level and is restored the next time you start the game; **Reset Progress** on the level select screen wipes it.
+7. **Between levels:** Passing shows an "Exam passed" screen (Next Level / Restart / Main Menu); failing shows the reason (Retry / Main Menu). Every level also has Restart and Menu buttons in the top left, and **Esc** pauses.
 
 ## Global Mechanics
 
@@ -26,11 +27,13 @@ The game is heavily inspired by *QWOP* and *Surgeon Simulator*.
 
 ## Level Breakdown (The 12 Cranial Nerves)
 
-*(Note: Detailed math and logic for these levels are found in their respective `0X_LevelX.md` files in the root directory).*
+The 12 cranial nerves are covered by 9 levels (III, IV and VI share one; IX and X share one). *(The original prototype's logic for Levels 1-4 is in `docs/migration/02`-`05`. Levels 5-9 were built from the [Game Design Document](migration/00_Game_Design_Document.md) and are described only here.)*
 
 *   **Level 1: Olfactory (Smell)**
-    *   **Objective:** Introduce scents to the patient's nose.
-    *   **Mechanic:** Managing the distance and intensity of the smell. Too strong = high stress.
+    *   **Objective:** Get the patient to identify 2 pleasant smells.
+    *   **Mechanic:** The vial follows the mouse with lag. Q / W / E pick up coffee, mint or surströmming; R drops the vial; A / D nudge the hand sideways. Hold a pleasant vial near the nose to identify it.
+    *   **Hazards:** Moving the hand too fast adds stress, and so does taking too long. The surströmming makes the patient recoil, and holding it close adds stress quickly.
+    *   *Differs from the design doc, which has Q/W/E/R moving individual fingers to grasp the vial.*
 
 *   **Level 2: Optic (Vision)**
     *   **Objective:** Test visual acuity.
@@ -48,16 +51,19 @@ The game is heavily inspired by *QWOP* and *Surgeon Simulator*.
     *   **Hazards:** Bringing the light near an eye adds stress, and whipping it faster than the patient can follow adds stress. Poking an eye is an instant Game Over.
 
 *   **Level 4: Trigeminal (Facial Sensation)**
-    *   **Objective:** Test facial sensitivity.
-    *   **Mechanic:** Touching specific areas of the face with the correct tool (e.g., cotton swab vs. pin) without applying too much force.
+    *   **Objective:** Test facial sensation in the 3 trigeminal branches on both sides (forehead V1, cheek V2, jaw V3): 6 regions in order.
+    *   **Mechanic:** A heavy neuro-tip follows the mouse with extreme lag. Left click touches with the sharp pin end, right click with the soft cotton end; each region asks for one of them.
+    *   **Hazards:** Using the wrong end adds 15 stress; clicking away from the target adds 5.
 
 *   **Level 5: Facial Nerve (Facial Expression)**
-    *   **Objective:** Evaluate facial muscle strength.
-    *   **Mechanic:** Observing and matching expressions or prompting the patient correctly.
+    *   **Objective:** Make the patient pull 5 expressions in turn: smile, frown, surprise, left wink, pout.
+    *   **Mechanic:** Keys 1-0 toggle 10 facial muscle groups (forehead, each eye, nose, each cheek, each mouth corner, lips, jaw). Press Space / Enter to submit the expression.
+    *   **Hazards:** A wrong expression adds 15 stress, and stress also creeps up while you dither.
 
 *   **Level 6: Vestibulocochlear (Hearing/Tuning)**
-    *   **Objective:** Test hearing using a tuning fork.
-    *   **Mechanic:** Striking a tuning fork and placing it near the ear. Striking too hard or placing it poorly causes auditory distress.
+    *   **Objective:** Do the Weber test (top of the head) and the Rinne test (each ear): 3 placements.
+    *   **Mechanic:** (1) Strike: time Space on a power meter to land between 70% and 90%. (2) Place: steer the floaty fork with the arrow keys / WASD and press Space / Enter on the target. The vibration fades, so a slow placement means striking again.
+    *   **Hazards:** Striking too hard adds 20 stress, too soft adds 5, and a missed placement adds 12.
 
 *   **Level 7: Glossopharyngeal & Vagus (Gag Reflex)**
     *   **Objective:** Test the gag reflex.
@@ -81,5 +87,4 @@ The game is heavily inspired by *QWOP* and *Surgeon Simulator*.
     *   **Twist:** Like real XII nerve palsy, each patient's tongue drifts to one random side, so you have to aim against the drift.
     *   **Hazards:** Stretching past the tongue's reach or whipping it around (spit everywhere) adds stress. Curling it back into the throat makes the patient gurgle; too far and they swallow it: instant Game Over.
 
-*   **Levels 10-12: The Crisis and Debrief**
-    *   These levels represent narrative escalations, total systemic failures ("The Crisis"), and the aftermath ("Night Shift", "The Debrief"). Mechanics here become more chaotic or narrative-focused.
+*   **After Level 9:** Passing the last level shows a "full exam complete" screen. Extra narrative levels ("The Crisis", "Night Shift", "The Debrief") were floated in the prototype but aren't in the design document and haven't been built.

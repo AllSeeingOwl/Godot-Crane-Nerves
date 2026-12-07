@@ -22,6 +22,8 @@ const MIN_LEVEL_ID: int = 1
 const MAX_LEVEL_ID: int = 9
 
 const SAVE_FILE_PATH: String = "user://game_state.save"
+## Bumped when the save format changes. Saves from a newer version are ignored.
+const SAVE_VERSION: int = 1
 
 const LEVEL_LOSE_REASONS: Dictionary = {
 	1: "Patient got too stressed from the smells!",
@@ -43,9 +45,14 @@ var highest_unlocked_level: int = 1
 var completed_levels: Array[int] = []
 var is_game_over: bool = false
 
+## Where progress is saved. The test suite points this at a throwaway file.
+var save_path: String = SAVE_FILE_PATH
+## When true, progress is saved automatically each time a level is passed.
+var autosave_enabled: bool = true
+
 
 func _ready() -> void:
-	pass
+	load_game_state()
 
 
 # --- Public Methods ---
@@ -93,6 +100,9 @@ func win_level() -> void:
 	if current_level_id < MAX_LEVEL_ID:
 		highest_unlocked_level = max(highest_unlocked_level, current_level_id + 1)
 
+	if autosave_enabled:
+		save_game_state()
+
 	level_completed.emit(current_level_id)
 	level_won.emit()
 
@@ -120,7 +130,18 @@ func next_level() -> bool:
 	return false
 
 
-## Resets the entire game state to initial state.
+## True if the player may start `level_id`: level 1 always, any other once the one
+## before it has been passed.
+func is_level_unlocked(level_id: int) -> bool:
+	return level_id >= MIN_LEVEL_ID and level_id <= highest_unlocked_level
+
+
+## True if `level_id` has been passed at least once.
+func is_level_completed(level_id: int) -> bool:
+	return completed_levels.has(level_id)
+
+
+## Resets the entire game state to initial state (in memory only; the save is untouched).
 func reset_state() -> void:
 	reset_stress()
 	current_level_id = MIN_LEVEL_ID
@@ -129,44 +150,67 @@ func reset_state() -> void:
 	is_game_over = false
 
 
-## Saves the game state to persistent storage.
-func save_game_state() -> void:
+## Wipes all progress, in memory and on disk, so only level 1 is unlocked again.
+func reset_progress() -> void:
+	reset_state()
+	if FileAccess.file_exists(save_path):
+		DirAccess.remove_absolute(save_path)
+
+
+## Saves progress (unlocked and completed levels) to `save_path`. Returns true on success.
+## Stress isn't saved: every level starts at zero stress anyway.
+func save_game_state() -> bool:
 	var save_data: Dictionary = {
-		"stress": stress,
+		"version": SAVE_VERSION,
 		"current_level_id": current_level_id,
 		"highest_unlocked_level": highest_unlocked_level,
-		"completed_levels": completed_levels
+		"completed_levels": completed_levels,
 	}
-	var file: FileAccess = FileAccess.open(SAVE_FILE_PATH, FileAccess.WRITE)
-	if file:
-		var json_string: String = JSON.stringify(save_data)
-		file.store_string(json_string)
+	var file: FileAccess = FileAccess.open(save_path, FileAccess.WRITE)
+	if not file:
+		push_warning("Could not save progress to %s" % save_path)
+		return false
+	file.store_string(JSON.stringify(save_data))
+	return true
 
 
-## Loads the game state from persistent storage.
+## Loads progress from `save_path`. Returns false, leaving the state untouched, if there is
+## no save or it can't be read. Out-of-range values in the save are clamped or dropped.
 func load_game_state() -> bool:
-	if not FileAccess.file_exists(SAVE_FILE_PATH):
+	if not FileAccess.file_exists(save_path):
 		return false
 
-	var file: FileAccess = FileAccess.open(SAVE_FILE_PATH, FileAccess.READ)
+	var file: FileAccess = FileAccess.open(save_path, FileAccess.READ)
 	if not file:
 		return false
 
-	var json_string: String = file.get_as_text()
 	var json: JSON = JSON.new()
-	var error: Error = json.parse(json_string)
-	if error != OK:
+	if json.parse(file.get_as_text()) != OK:
+		push_warning("Ignoring unreadable save file %s" % save_path)
 		return false
 
 	var save_data: Variant = json.get_data()
-	if typeof(save_data) == TYPE_DICTIONARY:
-		stress = save_data.get("stress", 0.0)
-		current_level_id = save_data.get("current_level_id", 1)
-		highest_unlocked_level = save_data.get("highest_unlocked_level", 1)
-		var comp: Array = save_data.get("completed_levels", [])
-		completed_levels.clear()
+	if typeof(save_data) != TYPE_DICTIONARY:
+		return false
+	if int(save_data.get("version", SAVE_VERSION)) > SAVE_VERSION:
+		push_warning("Ignoring save file from a newer version of the game")
+		return false
+
+	completed_levels.clear()
+	var comp: Variant = save_data.get("completed_levels", [])
+	if typeof(comp) == TYPE_ARRAY:
 		for lvl in comp:
-			completed_levels.append(int(lvl))
-		stress_changed.emit(stress, 0.0)
-		return true
-	return false
+			var id := int(lvl)
+			if id >= MIN_LEVEL_ID and id <= MAX_LEVEL_ID and not completed_levels.has(id):
+				completed_levels.append(id)
+	completed_levels.sort()
+
+	# Passing a level always unlocks the next, even if the saved value says otherwise.
+	var unlocked := int(save_data.get("highest_unlocked_level", MIN_LEVEL_ID))
+	for id in completed_levels:
+		unlocked = max(unlocked, id + 1)
+	highest_unlocked_level = clamp(unlocked, MIN_LEVEL_ID, MAX_LEVEL_ID)
+	current_level_id = clamp(
+		int(save_data.get("current_level_id", MIN_LEVEL_ID)), MIN_LEVEL_ID, highest_unlocked_level
+	)
+	return true

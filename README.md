@@ -54,9 +54,12 @@ To run, test, and contribute to this project, you will need:
 ## How to Run and Test Locally
 
 1. Once the project is open in the Godot Editor, navigate to the `FileSystem` dock.
-2. Open any available scene from the `scenes/` folder by double-clicking it (e.g., `scenes/ui/main_menu.tscn`).
-3. Click the **Play Project** button (`F5`) in the top right corner of the editor to run the main scene, or click **Play Current Scene** (`F6`) to test the specific scene you have open.
-4. Use the editor's debugging tools to inspect physics, stress parameters, and variables as you interact with the game.
+2. Click the **Play Project** button (`F5`) to start from the main menu, or open a level scene (e.g. `scenes/levels/Level1_Olfactory.tscn`) and click **Play Current Scene** (`F6`) to jump straight into it.
+3. Use the editor's debugging tools to inspect physics, stress parameters, and variables as you interact with the game.
+
+**Saved progress:** in the game, only Level 1 is open at first; passing a level unlocks the next, and progress is saved to `user://game_state.save` (in Godot, **Project -> Open User Data Folder**). Use **Reset Progress** on the level select screen, or delete that file, to start over. Playing a level scene directly with `F6` skips the lock.
+
+**Running the tests:** install Godot 4.1.3, then run `GODOT=/path/to/godot ./run_tests.sh`. It downloads the GUT test addon into `addons/gut` (gitignored) on first run. CI also runs `gdlint` (`pip install "gdtoolkit==4.*"`). Tests save to a separate throwaway file, so they never touch your progress.
 
 ## GitHub Pages Deployment (Play in Browser)
 
@@ -90,20 +93,32 @@ Godot-Crane-Nerves/
 │   ├── migration/                # Extracted React prototype logic (source of truth)
 │   │   ├── 00_Game_Design_Document.md
 │   │   ├── 01_GameEngine_State.md
-│   │   ├── 02-05_Level*.md       # Logic for Levels 1-4
+│   │   ├── 02-05_Level*.md       # Prototype logic for Levels 1-4 only
 │   │   ├── 06_DoctorsOffice3D_Layout.md
 │   │   ├── 07_Math_Utils.md
 │   │   └── 08_AI_PROMPTS.md
-│   └── ...                       # Architecture, API, gameplay, deployment docs
-├── assets/                       # 2D/3D sprites, models, audio, and raw assets
-├── resources/                    # Custom Godot resources (.tres), materials, and themes
-├── scenes/                       # Godot scene files (.tscn) for levels and prefabs
-├── scripts/                      # GDScript source code files (.gd)
-├── tests/                        # GUT unit and integration tests
+│   └── ...                       # Architecture, API, gameplay (all 9 levels), deployment docs
+├── adr/                          # Architecture Decision Records
+├── assets/                       # Fonts (VT323); audio/sprite folders are empty so far
+├── resources/                    # Custom Godot resources (empty so far)
+├── scenes/
+│   ├── levels/                   # Level1_Olfactory.tscn ... Level9_Hypoglossal.tscn
+│   ├── ui/                       # Main menu, level select, HUD
+│   ├── environments/             # 3D doctor's office (not used by levels yet)
+│   └── player/                   # Ragdoll character and 3D test player
+├── scripts/
+│   ├── Singletons/GameState.gd   # Autoload: stress, unlocks, saved progress
+│   ├── level_manager.gd          # Autoload: scene changes, win/lose screens
+│   ├── levels/                   # BaseLevel.gd + one script per level
+│   ├── ui/level_overlay.gd       # Restart/Menu buttons, pause menu, result screens
+│   ├── art/patient_kit.gd        # Shared code-drawn exam room and patient
+│   └── Character/, environments/ # Ragdoll and 3D office scripts
+├── tests/                        # GUT unit and integration tests (run_tests.sh)
+├── tools/install_gut.sh          # Downloads the GUT addon
 └── README.md                     # This file
 ```
 
-*Note: The Markdown (`.md`) files in `docs/migration/` contain the extracted logic from the original React prototype. When implementing new features, refer to these documents as the primary source of truth for math and game logic.*
+*Note: The Markdown (`.md`) files in `docs/migration/` contain the extracted logic from the original React prototype, which only covers Levels 1-4. When implementing new features, refer to these documents as the primary source of truth for math and game logic; for Levels 5-9 the [Game Design Document](docs/migration/00_Game_Design_Document.md) and [Gameplay](docs/GAMEPLAY.md) are the reference.*
 
 ## Contribution Guidelines
 

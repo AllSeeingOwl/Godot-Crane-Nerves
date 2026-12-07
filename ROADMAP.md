@@ -19,47 +19,49 @@
 **Estimated Timeline:** Weeks 1 - 4
 **Focus:** Core systems and basic playable loop.
 - **Features:**
-  - Setup Godot project and basic project structure.
-  - Implement basic 3D environment ("Sterile Doctor's Office").
-  - Create the base "Skinny Guy" physics model and ragdoll mechanics.
-  - Implement Global Game State (Stress Meter, Level Transitions).
-  - Develop Level 1: Olfactory (Smell) with QWER/AD controls.
-  - Basic CI/CD pipeline setup for automated builds.
+  - [x] Setup Godot project and basic project structure.
+  - [x] Implement basic 3D environment ("Sterile Doctor's Office"). *(Built; levels don't use it yet.)*
+  - [x] Create the base "Skinny Guy" physics model and ragdoll mechanics. *(Built; levels don't use it yet.)*
+  - [x] Implement Global Game State (Stress Meter, Level Transitions).
+  - [x] Develop Level 1: Olfactory (Smell) with QWER/AD controls.
+  - [x] Basic CI/CD pipeline setup for automated builds.
   - [x] Migration docs copied
+  - [x] Saved progress and level unlocks.
 - **Dependencies:** None.
 
 ### Milestone 2: Alpha
 **Estimated Timeline:** Weeks 5 - 10
 **Focus:** Expanding levels and introducing the second character model.
 - **Features:**
-  - Create "The Thick Girl" physics model and unique jiggle physics.
-  - Develop Level 2: Optic (Vision) - Dual analog stick controls.
-  - Develop Level 3: Eye Movement - QWOP/OP arm control.
-  - Develop Level 4: Trigeminal (Sensation) - Mouse input lag mechanic.
-  - Develop Level 5: Facial Nerve (Expression).
-  - Initial pass on the ASMR audio soundscape and basic deadpan dialogue.
+  - [ ] Create "The Thick Girl" physics model and unique jiggle physics.
+  - [x] Develop Level 2: Optic (Vision) - Dual analog stick controls.
+  - [x] Develop Level 3: Eye Movement - QWOP/OP arm control.
+  - [x] Develop Level 4: Trigeminal (Sensation) - Mouse input lag mechanic.
+  - [x] Develop Level 5: Facial Nerve (Expression).
+  - [ ] Initial pass on the ASMR audio soundscape and basic deadpan dialogue.
 - **Dependencies:** MVP Core Systems, Basic 3D Environment.
 
 ### Milestone 3: Beta
 **Estimated Timeline:** Weeks 11 - 16
 **Focus:** Completing all levels, implementing advanced mechanics, and polish.
 - **Features:**
-  - Develop Level 6: Vestibulocochlear (Hearing).
-  - Develop Level 7: Gag Reflex (The ultimate test - IX & X).
-  - Develop Level 8: Accessory (Shoulder Strength).
-  - Develop Level 9: Hypoglossal (Tongue).
-  - Implement the "Window of Distraction" vignettes.
-  - Finalize sound effects (rubber duck squeaks, OS startup sounds).
+  - [x] Develop Level 6: Vestibulocochlear (Hearing).
+  - [x] Develop Level 7: Gag Reflex (The ultimate test - IX & X).
+  - [x] Develop Level 8: Accessory (Shoulder Strength).
+  - [x] Develop Level 9: Hypoglossal (Tongue).
+  - [ ] Implement the "Window of Distraction" vignettes.
+  - [ ] Finalize sound effects (rubber duck squeaks, OS startup sounds).
+  - [ ] Move the levels onto the 3D office and ragdoll characters.
 - **Dependencies:** Alpha Levels, Both Character Models integrated.
 
 ### Milestone 4: Release Candidate & Launch
 **Estimated Timeline:** Weeks 17 - 20
 **Focus:** Bug fixing, optimization, and final deployment.
 - **Features:**
-  - Extensive QA testing and physics tuning.
-  - Fix any critical bugs causing unintended "Game Overs".
-  - Finalize CI/CD pipelines for production-ready exports across all platforms.
-  - Create promotional assets and documentation.
+  - [ ] Extensive QA testing and physics tuning.
+  - [ ] Fix any critical bugs causing unintended "Game Overs".
+  - [ ] Finalize CI/CD pipelines for production-ready exports across all platforms.
+  - [ ] Create promotional assets and documentation.
 - **Dependencies:** Beta complete (All levels playable).
 
 ---

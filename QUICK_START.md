@@ -11,7 +11,7 @@ Welcome to the Godot-Crane-Nerves project! This guide will help you get the proj
 ## 1. Cloning the Repository
 Open your terminal or command prompt and run:
 ```bash
-git clone https://github.com/your-username/Godot-Crane-Nerves.git
+git clone https://github.com/AllSeeingOwl/Godot-Crane-Nerves.git
 cd Godot-Crane-Nerves
 ```
 
@@ -24,11 +24,17 @@ cd Godot-Crane-Nerves
 
 ## 3. Running the Game
 1. In the Godot editor, locate the `FileSystem` panel (usually bottom left).
-2. Navigate to `scenes/` and double-click `Main.tscn` (or any level scene like `Level1_Olfactory.tscn` if Main isn't setup yet).
-3. Press **F5** (or click the Play icon in the top right) to run the main project.
-4. Press **F6** to run only the currently open scene.
+2. Press **F5** (or click the Play icon in the top right) to run the project. It starts at the main menu (`scenes/ui/main_menu.tscn`).
+3. To jump into one level, open it from `scenes/levels/` (e.g. `Level1_Olfactory.tscn`) and press **F6** to run only that scene. This skips the level lock.
+4. Only Level 1 is open in a new game; each level you pass unlocks the next. Progress saves automatically. Use **Reset Progress** on the level select screen to start over.
 
-## 4. Documentation Links
+## 4. Running the Tests
+```bash
+GODOT=/path/to/Godot_v4.1.3 ./run_tests.sh
+```
+The first run downloads the GUT test addon into `addons/gut`. CI also lints with `gdlint` from `pip install "gdtoolkit==4.*"`.
+
+## 5. Documentation Links
 To understand the architecture and mechanics, refer to the documentation:
 - [Architecture](docs/ARCHITECTURE.md): System design and data flow.
 - [Gameplay Mechanics](docs/GAMEPLAY.md): How to play and level rules.
@@ -38,9 +44,9 @@ To understand the architecture and mechanics, refer to the documentation:
 - [Deployment](docs/DEPLOYMENT.md): Exporting and building the game.
 - [ADRs](adr/): Architecture Decision Records.
 
-*(Note: The `0X_Level.md` files in the root folder contain the original prototype logic that needs to be implemented).*
+*(Note: The `0X_Level*.md` files in `docs/migration/` contain the original prototype logic for Levels 1-4.)*
 
-## 5. Troubleshooting
+## 6. Troubleshooting
 - **Errors about `[ext_resource]` on import:** Godot 4 requires the `[gd_scene]` tag to be on the very first line of a `.tscn` file. Open the file in a text editor and ensure no empty lines or other tags precede it.
 - **"Directory not empty" during GitHub Actions:** This is a known issue with the template cache. The CI pipeline is configured to run `rm -rf ~/.local/share/godot/export_templates/` to fix this.
 - **Physics behaving wildly:** Ensure you are running at a stable framerate and that heavy logic is in `_physics_process(delta)` not `_process(delta)`.
