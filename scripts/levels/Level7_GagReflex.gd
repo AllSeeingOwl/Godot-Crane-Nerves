@@ -237,6 +237,7 @@ func _chomp() -> void:
 	if not _chomped_this_cycle:
 		_chomped_this_cycle = true
 		feedback_text = "*CHOMP* The patient bit down on the depressor!"
+		AudioManager.play_sfx("chomp")
 		GameState.add_stress(CHOMP_STRESS)
 
 
@@ -249,6 +250,9 @@ func _evaluate_tip(tip: Vector2, delta: float) -> void:
 	if tip.x <= 0.0:
 		_touching_throat = false
 		return
+
+	# Entering the mouth starts the groove; it plays until the level ends.
+	AudioManager.play_music("mouth_groove")
 
 	if tip.x > PHARYNX_X + GAG_OVERSHOOT:
 		_vomit()
@@ -263,6 +267,7 @@ func _evaluate_tip(tip: Vector2, delta: float) -> void:
 
 	if tip.y < PALATE_Y:
 		feedback_text = "Tickling the roof of the mouth. The patient squirms."
+		AudioManager.play_sfx("wrong", 1.0)
 		GameState.add_stress(PALATE_STRESS_PER_SEC * delta)
 		return
 
@@ -272,6 +277,7 @@ func _evaluate_tip(tip: Vector2, delta: float) -> void:
 
 	if press > TONGUE_PRESS_MAX:
 		feedback_text = "Too hard! You're squashing the tongue."
+		AudioManager.play_sfx("wrong", 1.0)
 		GameState.add_stress(TONGUE_OVERPRESS_STRESS_PER_SEC * delta)
 	elif phase == Phase.DEPRESS_TONGUE:
 		tongue_hold_progress = min(tongue_hold_progress + delta, TONGUE_HOLD_TIME)
@@ -279,6 +285,7 @@ func _evaluate_tip(tip: Vector2, delta: float) -> void:
 		if tongue_hold_progress >= TONGUE_HOLD_TIME:
 			phase = Phase.ELICIT_GAG
 			feedback_text = "Tongue depressed! Now gently touch the back of the throat."
+			AudioManager.play_sfx("correct")
 
 
 func _on_throat_touched() -> void:
@@ -294,6 +301,7 @@ func _on_throat_touched() -> void:
 		_touching_throat = false
 	else:
 		feedback_text = "*HURK* Gag reflex intact. Cranial nerves IX & X check out!"
+		AudioManager.play_sfx("gag")
 		phase = Phase.COMPLETED
 		win_level()
 
@@ -301,6 +309,8 @@ func _on_throat_touched() -> void:
 func _vomit() -> void:
 	phase = Phase.FAILED
 	feedback_text = VOMIT_REASON
+	AudioManager.play_sfx("splat")
+	AudioManager.set_failure(Dialogue.VOMIT)
 	lose_level(VOMIT_REASON)
 
 

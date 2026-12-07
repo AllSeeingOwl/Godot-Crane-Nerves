@@ -144,6 +144,7 @@ func _process_place_phase(delta: float) -> void:
 
 
 func strike_fork() -> void:
+	AudioManager.play_sfx("boink")
 	if power_meter < TARGET_POWER_MIN:
 		feedback_text = "Struck too softly! Barely a whisper."
 		GameState.add_stress(TOO_SOFT_STRESS)
@@ -153,6 +154,7 @@ func strike_fork() -> void:
 		GameState.add_stress(TOO_HARD_STRESS)
 	else:
 		vibration_power = 100.0
+		AudioManager.play_sfx("fork_hum", 0.08, 0.0)
 		state = State.PLACE
 		feedback_text = "Perfect strike! Now place the tuning fork on the target."
 
@@ -170,6 +172,7 @@ func place_fork() -> void:
 	var dist := fork_pos.distance_to(target_pos)
 	if dist <= TARGET_TOLERANCE:
 		feedback_text = "Success! %s complete." % target_info["name"]
+		AudioManager.play_sfx("correct")
 		current_target_index += 1
 		fork_pos = FORK_START
 		fork_vel = Vector2.ZERO

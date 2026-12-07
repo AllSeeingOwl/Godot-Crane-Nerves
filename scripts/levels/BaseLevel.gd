@@ -28,6 +28,8 @@ func _ready() -> void:
 		GameState.stress_changed.connect(_on_stress_changed)
 	# Restart / Menu buttons, Esc pause menu, and the win/lose screens.
 	add_child(LevelOverlay.new())
+	# Room tone, heart monitor and the doctor's opening line.
+	AudioManager.enter_level(level_id)
 	_update_ui()
 
 
@@ -82,5 +84,7 @@ func win_level() -> void:
 	GameState.win_level()
 
 
+## Loses the level. For a special failure sound and line, call
+## AudioManager.set_failure(Dialogue.<FAILURE>) first.
 func lose_level(reason: String = "Patient stress overloaded") -> void:
-	GameState.game_over.emit(reason)
+	GameState.lose_level(reason)

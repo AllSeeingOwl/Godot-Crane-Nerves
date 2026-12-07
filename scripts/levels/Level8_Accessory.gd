@@ -166,11 +166,16 @@ func _evaluate(delta: float) -> void:
 	for side in sides:
 		var disp: float = displacement[side]
 		if disp < -CATASTROPHE_LIMIT:
+			AudioManager.play_sfx("pop")
+			AudioManager.set_failure(
+				Dialogue.DISLOCATION if phase == Phase.SHRUG else Dialogue.NECK_CRACK
+			)
 			_fail(_catastrophe_reason())
 			return
 		if disp < -STRAIN_LIMIT:
 			problem = _overpower_text()
 			GameState.add_stress(OVERPOWER_STRESS_PER_SEC * delta)
+			AudioManager.play_sfx("strain", 0.9)
 		elif disp > STRAIN_LIMIT:
 			problem = _overshoot_text()
 			GameState.add_stress(OVERSHOOT_STRESS_PER_SEC * delta)
@@ -198,6 +203,7 @@ func _evaluate(delta: float) -> void:
 
 
 func _advance_phase() -> void:
+	AudioManager.play_sfx("correct")
 	hold_progress = 0.0
 	doctor_force.fill(0.0)
 	patient_force.fill(0.0)

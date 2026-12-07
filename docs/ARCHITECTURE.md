@@ -33,7 +33,10 @@ Each level (e.g. `scenes/levels/Level1_Olfactory.tscn` + `scripts/levels/Level1_
 - **`UI` CanvasLayer:** Level-specific labels and the stress bar.
 - **`LevelOverlay`:** Added at runtime by `BaseLevel`: Restart / Menu buttons, Esc pause menu, and the passed / failed / complete screens.
 
-### 5. Patient Stress System
+### 5. Audio (`AudioManager` autoload)
+`scripts/Singletons/AudioManager.gd` plays music, room tone, effects, a heart-monitor beep paced by stress, and deadpan captions. It listens to `GameState` for wins, losses and stress spikes, and clicks for every button; levels call `AudioManager.play_sfx()` for their own sounds. Every sound is generated from scratch by `tools/generate_audio.py`. See [Audio](AUDIO.md).
+
+### 6. Patient Stress System
 Stress is the core fail state. Levels add stress every frame or on events.
 - **Triggers:** Moving too fast, wrong choices, bumping the patient, taking too long.
 - **Threshold:** When stress reaches 100, `GameState` triggers the lose condition with the level's failure reason. Some levels also have instant failures (poking an eye, inducing vomiting).
@@ -63,6 +66,8 @@ graph TD
     Save --> |Load at startup| GameState
     GameState --> |level_won| LevelManager
     LevelManager --> Overlay[LevelOverlay result screens]
+    GameState --> |Won / lost / stress| Audio[AudioManager autoload]
+    Level --> |play_sfx, set_failure| Audio
     Overlay --> |Next / Retry / Menu| LevelManager
     GameState --> |Unlocked / passed levels| Select[Level select]
     Select --> |load_level| LevelManager

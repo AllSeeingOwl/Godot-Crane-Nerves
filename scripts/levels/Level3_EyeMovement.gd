@@ -161,14 +161,18 @@ func _check_hazards(tip: Vector2, delta: float) -> void:
 		phase = Phase.FAILED
 		feedback_text = POKE_REASON
 		react({"eye_closed_l": 1.0, "eye_closed_r": 1.0, "jaw_open": 1.0}, 2.0)
+		AudioManager.play_sfx("squeak")
+		AudioManager.set_failure(Dialogue.EYE_POKE)
 		lose_level(POKE_REASON)
 		return
 
 	if nearest <= NEAR_EYE_RADIUS:
 		feedback_text = "Careful! That's right in the patient's eye."
+		AudioManager.play_sfx("wrong", 1.0)
 		GameState.add_stress(NEAR_EYE_STRESS_PER_SEC * delta)
 	elif tip_speed > FAST_SPEED:
 		feedback_text = "Too fast! The patient's eyes can't keep up."
+		AudioManager.play_sfx("whoosh", 0.8)
 		GameState.add_stress(FAST_STRESS_PER_SEC * delta)
 
 
@@ -181,6 +185,7 @@ func check_current_node() -> void:
 		current_node_index += 1
 		progress = (float(current_node_index) / float(NODES.size())) * 100.0
 		feedback_text = "Point %d traced." % current_node_index
+		AudioManager.play_sfx("correct")
 		_update_ui()
 
 		if current_node_index >= NODES.size():

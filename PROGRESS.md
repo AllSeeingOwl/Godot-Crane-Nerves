@@ -21,13 +21,14 @@
 - Level 8: Accessory (XI) - Mouse-button doctor pressure vs arrow-key patient resistance (shrug + head turns)
 - Level 9: Hypoglossal (XII) - Mouse-guided spring-physics tongue that drifts to one side, five hold targets
 - GUT test suite runs in CI
+- Audio, all generated from scratch in code (copyright-free): room tone, menu music, a stress-paced heart monitor, cartoon SFX for every level, pass / fail stings, and deadpan doctor / patient captions with murmured voices (`AudioManager`, `tools/generate_audio.py`)
 - Shared code-drawn art (PatientKit): exam-room backdrop and an expressive patient used by all 9 levels
 
 ## Not Started / To Do
 - Wiring the 3D doctor's office backdrop and ragdoll characters into the levels (levels currently use the 2D PatientKit exam room)
 - "The Thick Girl" physics model and jiggle physics
 - Character select (Skinny Guy / Thick Girl for both doctor and patient)
-- ASMR audio soundscape, deadpan dialogue, and absurdist SFX (no audio exists yet)
+- Audio polish: real whispered ASMR voices (current voices are wordless murmurs under captions), equipment rustling, and volume sliders in a settings menu
 - "Window of Distraction" environmental vignettes
 - Settings menu (the main menu button is a placeholder)
 - A full-exam run through all 9 levels with an end-of-run summary
