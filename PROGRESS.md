@@ -9,8 +9,8 @@
 - Level Manager (`LevelManager`) for level routing and transitions
 - Base Level template (`BaseLevel`)
 - Saved progress and level unlocks: passing a level unlocks the next and autosaves; the level select shows locked / passed levels and can reset progress
-- "Skinny Guy" ragdoll physics model (built and tested, not yet used by any level)
-- 3D doctor's office scene (built, not yet used by any level)
+- "Skinny Guy" ragdoll physics model, extended into a seated active-ragdoll patient (`PatientRagdoll`)
+- 3D doctor's office scene, shown through the reusable `ExamStage3D` (Level 8 is the pilot)
 - Level 1: Olfactory (Smell) - QWER/AD finger & arm controls with speed/proximity stress tracking
 - Level 2: Optic (Vision) - Independently steered eyeballs (WASD / Arrows / gamepad sticks) read a shaky Snellen chart with double vision
 - Level 3: Eye Movement - QWOP/OP arm controls tracing 'H' pattern
@@ -25,7 +25,7 @@
 - Shared code-drawn art (PatientKit): exam-room backdrop and an expressive patient used by all 9 levels
 
 ## Not Started / To Do
-- Wiring the 3D doctor's office backdrop and ragdoll characters into the levels (levels currently use the 2D PatientKit exam room)
+- Moving levels 1-7 and 9 onto the 3D exam stage (Level 8 is done; the rest still use the 2D PatientKit exam room)
 - "The Thick Girl" physics model and jiggle physics
 - Character select (Skinny Guy / Thick Girl for both doctor and patient)
 - Audio polish: real whispered ASMR voices (current voices are wordless murmurs under captions), equipment rustling, and volume sliders in a settings menu

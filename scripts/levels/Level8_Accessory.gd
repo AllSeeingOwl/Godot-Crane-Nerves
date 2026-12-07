@@ -44,8 +44,10 @@ const TWITCH_STRENGTH_MIN: float = 15.0
 const TWITCH_STRENGTH_MAX: float = 30.0
 const TWITCH_DECAY_RATE: float = 25.0
 
-const BODY_CENTER: Vector2 = Vector2(576, 290)
-const BODY_SCALE: float = 80.0
+## How far the shoulders / head move per point of displacement (40 = full shrug or turn).
+const POSE_RANGE: float = 40.0
+## Shove (N*s) per point of a new twitch, so the noodle-patient visibly jerks.
+const TWITCH_SHOVE: float = 0.012
 const BAR_BASES: Array[Vector2] = [Vector2(150, 560), Vector2(912, 560)]
 
 const PHASE_TITLES: Dictionary = {
@@ -66,6 +68,9 @@ var twitch_timer: float = 0.0
 var feedback_text: String = ""
 
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+## The 3D exam room with the ragdoll patient.
+var stage: ExamStage3D
+var _last_twitch: Array[float] = [0.0, 0.0]
 
 @onready var phase_label: Label = $UI/PhaseLabel if has_node("UI/PhaseLabel") else null
 @onready var feedback_label: Label = $UI/FeedbackLabel if has_node("UI/FeedbackLabel") else null
@@ -77,8 +82,10 @@ func _ready() -> void:
 	level_title = "Level 8: Accessory Nerve"
 	rng.randomize()
 	twitch_timer = _next_twitch_interval()
+	stage = add_exam_stage()
 	super._ready()
 	_update_ui()
+	_update_stage()
 
 
 func _process(delta: float) -> void:
@@ -95,6 +102,7 @@ func _process(delta: float) -> void:
 	)
 	step(delta)
 	_update_ui()
+	_update_stage()
 	queue_redraw()
 
 
@@ -170,6 +178,7 @@ func _evaluate(delta: float) -> void:
 			AudioManager.set_failure(
 				Dialogue.DISLOCATION if phase == Phase.SHRUG else Dialogue.NECK_CRACK
 			)
+			_collapse(side)
 			_fail(_catastrophe_reason())
 			return
 		if disp < -STRAIN_LIMIT:
@@ -220,6 +229,11 @@ func _advance_phase() -> void:
 		Phase.TURN_RIGHT:
 			phase = Phase.COMPLETED
 			feedback_text = "Strong and symmetrical. Cranial nerve XI checks out!"
+			if stage:
+				stage.hide_hands()
+				stage.patient.reset_pose()
+				stage.patient.smile = 1.0
+				stage.patient.strain = 0.0
 			win_level()
 
 
@@ -272,58 +286,83 @@ func _update_ui() -> void:
 
 
 func _draw() -> void:
-	draw_backdrop()
-	var sides: Array = active_sides()
-
-	var face := {"stress": GameState.stress}
-	var strain := 0.0
-	for side in sides:
-		strain = maxf(strain, effective_patient_force(side) / 100.0)
-	if strain > 0.4:
-		face["brow_raise"] = -strain
-		face["smile_l"] = -0.6 * strain
-		face["smile_r"] = -0.6 * strain
-	if phase == Phase.SHRUG:
-		face["shoulder_raise_l"] = clampf(displacement[LEFT] / 40.0, -1.0, 1.0)
-		face["shoulder_raise_r"] = clampf(displacement[RIGHT] / 40.0, -1.0, 1.0)
-	elif phase == Phase.TURN_LEFT:
-		face["head_turn"] = -clampf(displacement[LEFT] / 40.0, -1.0, 1.0)
-	elif phase == Phase.TURN_RIGHT:
-		face["head_turn"] = clampf(displacement[RIGHT] / 40.0, -1.0, 1.0)
-	PatientKit.draw_patient(self, BODY_CENTER, BODY_SCALE, patient_face(face))
-
-	_draw_doctor_hands(face)
-	_draw_force_bars(sides)
+	# The room and patient are 3D (the stage); only the force meters are drawn here.
+	_draw_force_bars(active_sides())
 	draw_hud_bands(145.0, 0.0)
 	draw_rect(Rect2(Vector2(30, 214), Vector2(70, 220)), Color(0.06, 0.08, 0.07, 0.72))
 
 
-## The doctor's gloved hands: on both shoulders for the shrug, on one cheek for a head turn.
-func _draw_doctor_hands(face: Dictionary) -> void:
-	if phase == Phase.SHRUG:
-		for side in [LEFT, RIGHT]:
-			var feature := "shoulder_l" if side == LEFT else "shoulder_r"
-			var raise: float = face.get(
-				"shoulder_raise_l" if side == LEFT else "shoulder_raise_r", 0.0
+## Poses the ragdoll patient and the doctor's hands from the exam state.
+func _update_stage() -> void:
+	if stage == null or not is_active():
+		return
+	var patient := stage.patient
+	var sides: Array = active_sides()
+
+	var strain := 0.0
+	for side in sides:
+		strain = maxf(strain, effective_patient_force(side) / 100.0)
+	patient.strain = clampf((strain - 0.3) / 0.7, 0.0, 1.0)
+	patient.stress = GameState.stress
+
+	# Shoulders follow their displacement in the shrug; the head turns in parts 2 and 3.
+	for side in [LEFT, RIGHT]:
+		var shrug: float = displacement[side] / POSE_RANGE if phase == Phase.SHRUG else 0.0
+		patient.set_shrug(side, shrug)
+	var turn := 0.0
+	if phase == Phase.TURN_LEFT:
+		turn = -displacement[LEFT] / POSE_RANGE
+	elif phase == Phase.TURN_RIGHT:
+		turn = displacement[RIGHT] / POSE_RANGE
+	patient.set_head_turn(turn)
+
+	# A new twitch jerks that side of him.
+	for side in [LEFT, RIGHT]:
+		var kick: float = twitch[side] - _last_twitch[side]
+		if absf(kick) > 5.0:
+			var part := (
+				"Head" if phase != Phase.SHRUG else ("ClavicleL" if side == LEFT else "ClavicleR")
 			)
-			var pos := PatientKit.feature_point(BODY_CENTER, BODY_SCALE, feature)
-			pos.y -= raise * 0.3 * BODY_SCALE + 14.0
 			var outward := -1.0 if side == LEFT else 1.0
-			_draw_hand(pos, pos + Vector2(outward * 120.0, -230.0), doctor_force[side])
-	elif phase == Phase.TURN_LEFT or phase == Phase.TURN_RIGHT:
-		var side := LEFT if phase == Phase.TURN_LEFT else RIGHT
+			patient.poke(part, Vector3(outward * 0.3, signf(kick), 0.4) * absf(kick) * TWITCH_SHOVE)
+		_last_twitch[side] = twitch[side]
+
+	_place_doctor_hands(sides)
+
+
+## Gloves on both shoulders for the shrug, on one side of the head for a turn.
+func _place_doctor_hands(sides: Array) -> void:
+	stage.hide_hands()
+	for side in sides:
 		var outward := -1.0 if side == LEFT else 1.0
-		var turn: float = face.get("head_turn", 0.0)
-		var pos := BODY_CENTER + Vector2(outward * 1.05 + turn * 0.3, 0.25) * BODY_SCALE
-		_draw_hand(pos, pos + Vector2(outward * 260.0, -160.0), doctor_force[side])
+		if phase == Phase.SHRUG:
+			var tip := stage.patient.part_point("ClavicleL" if side == LEFT else "ClavicleR")
+			var at := tip + Vector3(0, ExamStage3D.GLOVE_RADIUS + 0.03, 0.02)
+			stage.place_hand(side, at, Vector3(outward * 0.3, 1.0, 0.8), doctor_force[side])
+		else:
+			var head := stage.patient.part_point("Head")
+			var at := head + Vector3(outward * (0.13 + ExamStage3D.GLOVE_RADIUS), -0.02, 0.03)
+			stage.place_hand(side, at, Vector3(outward, 0.2, 0.9), doctor_force[side])
 
 
-func _draw_hand(pos: Vector2, sleeve_from: Vector2, force: float) -> void:
-	draw_line(sleeve_from, pos, Color(0.78, 0.8, 0.85), 40.0)
-	draw_line(sleeve_from, pos, Color(0.96, 0.96, 0.98), 34.0)
-	var radius := 20.0 + force * 0.08
-	draw_circle(pos, radius, Color(0.75, 0.85, 0.95))
-	draw_arc(pos, radius, 0.0, TAU, 24, PatientKit.OUTLINE, 2.0)
+## The catastrophic overpower: a shoulder pops, or the neck goes, and he flops.
+func _collapse(side: int) -> void:
+	if stage == null:
+		return
+	var patient := stage.patient
+	var outward := -1.0 if side == LEFT else 1.0
+	stage.hide_hands()
+	patient.strain = 0.0
+	if phase == Phase.SHRUG:
+		var clavicle := "ClavicleL" if side == LEFT else "ClavicleR"
+		patient.go_limp([clavicle])
+		patient.set_joint_locked("Shoulder" + ("L" if side == LEFT else "R"), false)
+		patient.set_joint_locked("Elbow" + ("L" if side == LEFT else "R"), false)
+		patient.poke(clavicle, Vector3(outward * 0.5, -2.0, 0.3))
+		patient.tone = 0.5
+	else:
+		patient.go_limp()
+		patient.poke("Head", Vector3(-outward * 1.5, 0.3, 0.5))
 
 
 ## Doctor (blue) and patient (orange) force per side; frame turns green when balanced.

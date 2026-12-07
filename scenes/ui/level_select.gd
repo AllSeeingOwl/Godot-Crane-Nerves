@@ -4,6 +4,9 @@ extends Control
 ## been passed. Passed levels are marked, and progress can be wiped with Reset Progress.
 
 const PASSED_SUFFIX: String = "  [PASSED]"
+const DEV_SUFFIX: String = "  [DEV]"
+## Developer backdoor shortcut: Ctrl+Shift+U opens every level for this session.
+const DEV_UNLOCK_KEY: Key = KEY_U
 
 ## Each level button's text as written in the scene, before any status suffix.
 var _base_texts: Dictionary = {}
@@ -52,7 +55,29 @@ func refresh() -> void:
 			button.tooltip_text = ""
 			if GameState.is_level_completed(level_id):
 				text += PASSED_SUFFIX
+			elif GameState.dev_unlock_all and level_id > GameState.highest_unlocked_level:
+				text += DEV_SUFFIX
 		button.text = text
+
+
+## Turns the developer backdoor on or off and updates the buttons.
+func toggle_dev_unlock() -> void:
+	GameState.dev_unlock_all = not GameState.dev_unlock_all
+	refresh()
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if (
+		key
+		and key.pressed
+		and not key.echo
+		and key.keycode == DEV_UNLOCK_KEY
+		and key.ctrl_pressed
+		and key.shift_pressed
+	):
+		toggle_dev_unlock()
+		get_viewport().set_input_as_handled()
 
 
 func _on_back_pressed() -> void:

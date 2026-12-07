@@ -79,6 +79,7 @@ The 12 cranial nerves are covered by 9 levels (III, IV and VI share one; IX and 
     *   **Controls:** You play both sides. Left/Right mouse button = the doctor presses on the patient's left/right side; Left/Right arrow = the patient pushes back on that side. Forces ramp up while held and fade when released.
     *   **Parts:** (1) Shoulder shrug, both sides at once. (2) Head turn left. (3) Head turn right. Each passes after holding steady (forces within 10 of each other, with the doctor pressing at least 40) for 2.5 seconds.
     *   **Hazards:** The patient's muscles twitch at random. Overpowering either way adds stress, as does pressing the shoulders unevenly. Overpowering the patient badly is an instant Game Over (*POP*, dislocated shoulder).
+    *   **3D:** This level runs in the 3D office. The patient is a physics ragdoll: his shoulders really rise and get pressed down, his head really turns, and a dislocation leaves the arm flopping (a neck catastrophe makes him go limp).
 
 *   **Level 9: Hypoglossal (Tongue Movement)**
     *   **Objective:** Examine the tongue.

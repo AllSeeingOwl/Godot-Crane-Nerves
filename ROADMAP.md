@@ -20,8 +20,8 @@
 **Focus:** Core systems and basic playable loop.
 - **Features:**
   - [x] Setup Godot project and basic project structure.
-  - [x] Implement basic 3D environment ("Sterile Doctor's Office"). *(Built; levels don't use it yet.)*
-  - [x] Create the base "Skinny Guy" physics model and ragdoll mechanics. *(Built; levels don't use it yet.)*
+  - [x] Implement basic 3D environment ("Sterile Doctor's Office"). *(Level 8 uses it.)*
+  - [x] Create the base "Skinny Guy" physics model and ragdoll mechanics. *(Level 8 uses it as a seated active ragdoll.)*
   - [x] Implement Global Game State (Stress Meter, Level Transitions).
   - [x] Develop Level 1: Olfactory (Smell) with QWER/AD controls.
   - [x] Basic CI/CD pipeline setup for automated builds.
@@ -51,7 +51,8 @@
   - [x] Develop Level 9: Hypoglossal (Tongue).
   - [ ] Implement the "Window of Distraction" vignettes.
   - [ ] Finalize sound effects (rubber duck squeaks, OS startup sounds). *(First pass done with original stand-ins; see docs/AUDIO.md.)*
-  - [ ] Move the levels onto the 3D office and ragdoll characters.
+  - [x] Build a reusable 3D exam stage (office + ragdoll patient) and move Level 8 onto it.
+  - [ ] Move the other levels onto the 3D exam stage.
 - **Dependencies:** Alpha Levels, Both Character Models integrated.
 
 ### Milestone 4: Release Candidate & Launch

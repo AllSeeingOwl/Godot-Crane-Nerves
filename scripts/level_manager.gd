@@ -18,6 +18,11 @@ const MAIN_MENU_SCENE = "res://scenes/ui/main_menu.tscn"
 ## off so that winning or losing a level in a unit test doesn't pause or replace the test scene.
 var scene_changes_enabled: bool = true
 
+## Seconds between a level ending and its result screen, so the player sees the patient's
+## reaction (a 3D ragdoll flopping, which stops once the screen pauses the game) and hears the
+## sting and the line.
+var result_screen_delay: float = 1.2
+
 
 func _ready() -> void:
 	if not GameState.level_won.is_connected(_on_level_won):
@@ -59,7 +64,7 @@ func go_to_main_menu() -> void:
 
 ## Shows the "exam passed" (or, after the last level, "full exam complete") screen.
 func _on_level_won() -> void:
-	if not scene_changes_enabled:
+	if not scene_changes_enabled or not await _wait_for_result_screen():
 		return
 	var has_next := has_level(GameState.current_level_id + 1)
 	var overlay := LevelOverlay.find_in(get_tree())
@@ -73,13 +78,22 @@ func _on_level_won() -> void:
 
 ## Shows the "exam failed" screen with the reason, so the player can read it before retrying.
 func _on_game_over(reason: String) -> void:
-	if not scene_changes_enabled:
+	if not scene_changes_enabled or not await _wait_for_result_screen():
 		return
 	var overlay := LevelOverlay.find_in(get_tree())
 	if overlay:
 		overlay.show_failed(reason)
 	else:
 		restart_level()
+
+
+## Waits result_screen_delay. Returns false if the player left or restarted the level meanwhile.
+func _wait_for_result_screen() -> bool:
+	if result_screen_delay <= 0.0 or not is_inside_tree():
+		return true
+	var scene := get_tree().current_scene
+	await get_tree().create_timer(result_screen_delay).timeout
+	return is_inside_tree() and get_tree().current_scene == scene
 
 
 func _current_level_title() -> String:

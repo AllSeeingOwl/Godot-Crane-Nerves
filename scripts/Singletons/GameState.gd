@@ -49,6 +49,9 @@ var is_game_over: bool = false
 var save_path: String = SAVE_FILE_PATH
 ## When true, progress is saved automatically each time a level is passed.
 var autosave_enabled: bool = true
+## Developer backdoor: opens every level for this session (toggled with Ctrl+Shift+U on the
+## level select). Never saved, and it doesn't mark anything as passed.
+var dev_unlock_all: bool = false
 
 
 func _ready() -> void:
@@ -131,9 +134,11 @@ func next_level() -> bool:
 
 
 ## True if the player may start `level_id`: level 1 always, any other once the one
-## before it has been passed.
+## before it has been passed (or any level while dev_unlock_all is on).
 func is_level_unlocked(level_id: int) -> bool:
-	return level_id >= MIN_LEVEL_ID and level_id <= highest_unlocked_level
+	if level_id < MIN_LEVEL_ID or level_id > MAX_LEVEL_ID:
+		return false
+	return dev_unlock_all or level_id <= highest_unlocked_level
 
 
 ## True if `level_id` has been passed at least once.
@@ -148,6 +153,7 @@ func reset_state() -> void:
 	highest_unlocked_level = MIN_LEVEL_ID
 	completed_levels.clear()
 	is_game_over = false
+	dev_unlock_all = false
 
 
 ## Wipes all progress, in memory and on disk, so only level 1 is unlocked again.
