@@ -9,7 +9,8 @@ This document outlines the core game mechanics, rules, and player interactions f
 4. **Win Condition:** Complete the specific objective for the current nerve exam before stress reaches 100.
 5. **Lose Condition:** The patient's stress reaches 100, resulting in failure ("Patient got too stressed!"), or a level-specific catastrophe (poking an eye, inducing vomiting...).
 6. **Progress:** Level 1 is always open. Passing a level unlocks the next one in the level select, where passed levels are marked `[PASSED]`. Progress is saved automatically each time you pass a level and is restored the next time you start the game; **Reset Progress** on the level select screen wipes it.
-7. **Between levels:** Passing shows an "Exam passed" screen (Next Level / Restart / Main Menu); failing shows the reason (Retry / Main Menu). Every level also has Restart and Menu buttons in the top left, and **Esc** pauses.
+7. **Between levels:** Passing shows an "Exam passed" screen (Next Level / Restart / Main Menu); failing shows the reason (Retry / Main Menu). Every level also has Restart and Menu buttons in the top left, and **Esc** pauses. **M** mutes or unmutes the sound at any time.
+8. **Sound:** a heart monitor beeps in every level and speeds up as the patient's stress rises, so you can hear trouble coming. The doctor and patient comment in deadpan captions. See [Audio](AUDIO.md).
 
 ## Global Mechanics
 

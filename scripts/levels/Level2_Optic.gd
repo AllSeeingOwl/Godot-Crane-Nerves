@@ -138,10 +138,12 @@ func step(delta: float, input_left: Vector2, input_right: Vector2) -> void:
 			gaze[eye] = gaze[eye].clamp(VIEW_RECT.position, VIEW_RECT.end)
 			gaze_vel[eye] = Vector2.ZERO
 			feedback_text = "The patient's eyes roll off the chart!"
+			AudioManager.play_sfx("wrong", 1.2)
 			GameState.add_stress(OFF_CHART_STRESS_PER_SEC * delta)
 
 	if gaze[LEFT].distance_to(gaze[RIGHT]) > CROSS_EYED_DISTANCE:
 		feedback_text = "Way too cross-eyed! The patient feels sick."
+		AudioManager.play_sfx("wrong", 1.2)
 		GameState.add_stress(CROSS_EYED_STRESS_PER_SEC * delta)
 
 	if is_active():
@@ -167,6 +169,7 @@ func _read_letter() -> void:
 	var letter := CHART_ROWS[target.x][target.y]
 	feedback_text = '"%s!" Correct.' % letter
 	react({"smile_l": 0.6, "smile_r": 0.6}, 0.5)
+	AudioManager.play_sfx("correct")
 	read_progress = 0.0
 	current_target_index += 1
 	if current_target_index >= targets.size():

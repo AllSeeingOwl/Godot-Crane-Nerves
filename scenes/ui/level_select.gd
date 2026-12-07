@@ -13,6 +13,7 @@ var _base_texts: Dictionary = {}
 
 
 func _ready() -> void:
+	AudioManager.enter_menu()
 	$MarginContainer/VBoxContainer/BottomRow/BackButton.pressed.connect(_on_back_pressed)
 	$MarginContainer/VBoxContainer/BottomRow/ResetButton.pressed.connect(
 		_reset_dialog.popup_centered

@@ -4,8 +4,10 @@ This document details the asset organization, naming conventions, and guidelines
 
 ## Directory Structure
 - `assets/sprites/`: 2D graphics, UI textures, character art, and 2D visual elements.
-- `assets/audio/music/`: Background music tracks and ambient soundscapes.
-- `assets/audio/sfx/`: Sound effects for interactions, UI, weapons, and impacts.
+- `assets/audio/music/`: Music loops and musical stings.
+- `assets/audio/ambience/`: Room tone and the heart-monitor beep.
+- `assets/audio/sfx/`: Sound effects for interactions and UI.
+- `assets/audio/voice/`: Wordless murmurs played under captions.
 - `assets/fonts/`: Custom fonts for UI, HUD, and dialogue elements.
 - `assets/shaders/`: Custom shader scripts and visual effects materials.
 
@@ -20,11 +22,9 @@ To maintain a clean and searchable repository, use snake_case for all asset file
   - `enemy_attack_melee.png`
   - `ui_button_hover.png`
 
-### Audio (Music and SFX)
-- Music format: `bgm_[level/mood/scene].[extension]`
-  - Example: `bgm_level1_olfactory.ogg`
-- SFX format: `sfx_[source]_[action].[extension]`
-  - Example: `sfx_player_jump.wav`, `sfx_ui_click.wav`
+### Audio
+- The folder says what kind of sound it is; the file name is the sound's name in `AudioManager.SOUNDS`, in snake_case: `assets/audio/sfx/ui_click.wav` is played with `AudioManager.play_sfx("ui_click")`.
+- All audio is generated from scratch by `tools/generate_audio.py`, so it's free of third-party copyright. Don't add downloaded sounds or music without agreeing it first; see [docs/AUDIO.md](docs/AUDIO.md).
 
 ### Fonts
 - Format: `[FontName]_[Weight].[extension]` (can use PascalCase for the font name itself, but snake_case the overall file string if possible, or stick to consistent formatting like `robot_bold.ttf`)
@@ -36,6 +36,6 @@ To maintain a clean and searchable repository, use snake_case for all asset file
 
 ## Guidelines for Adding New Assets
 1. **Optimize Before Importing**: Compress images (e.g., via PNGQuant) and audio (e.g., OGG format for music, WAV for short SFX) before committing them to reduce repository size.
-2. **Import Settings**: Godot automatically generates `.import` files for every asset. Make sure to commit these `.import` files alongside your original asset files to preserve import configurations (like filtering, mipmaps, or compression).
+2. **Import Settings**: Godot generates `.import` files for every asset, but this project gitignores them, so every checkout re-imports with default settings. Set anything non-default in code instead (for example, `AudioManager` switches on looping for its loops).
 3. **Correct Folder Placement**: Place assets in their specific folders. Avoid dropping everything into the root `assets/` directory.
 4. **No Unused Assets**: Do not commit assets unless they are going to be used in the game or are part of a very near-term feature to avoid bloating the project.

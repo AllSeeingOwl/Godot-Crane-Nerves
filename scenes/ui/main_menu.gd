@@ -1,6 +1,7 @@
 extends Control
 
 func _ready():
+	AudioManager.enter_menu()
 	$VBoxContainer/StartButton.pressed.connect(_on_start_pressed)
 	$VBoxContainer/SettingsButton.pressed.connect(_on_settings_pressed)
 	$VBoxContainer/QuitButton.pressed.connect(_on_quit_pressed)

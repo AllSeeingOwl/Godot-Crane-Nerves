@@ -4,7 +4,7 @@ The main scripts, singletons and public methods in Godot-Crane-Nerves, as implem
 
 ## Singletons (Autoloads)
 
-Both are registered in `project.godot` and load before any scene.
+All three are registered in `project.godot` and load before any scene, in this order.
 
 ### `GameState` (`scripts/Singletons/GameState.gd`)
 Stress, the current level, level unlocks and saved progress.
@@ -62,6 +62,32 @@ Scene changes between the menus and levels, and the win/lose screens.
 - `go_to_main_menu()`: Unpauses, clears stress and returns to the main menu.
 - On `GameState.level_won` it shows the overlay's "exam passed" screen (or "full exam complete" after level 9); on `GameState.game_over` it shows "exam failed" with the reason.
 
+### `AudioManager` (`scripts/Singletons/AudioManager.gd`)
+Music, room ambience, sound effects, the heart-monitor beep and captions. See [Audio](AUDIO.md) for what plays when and how sounds are made.
+
+**Constants:** `SOUNDS` (sound name → `assets/audio/` folder), `LOOPING` (sounds that loop).
+
+**Properties:** `enabled` (false makes play calls no-ops), `heartbeat_enabled` (the stress-paced monitor beep; on in levels), `muted`.
+
+**Signals:** `caption_shown(speaker: String, text: String)`.
+
+**Methods:**
+- `play_sfx(name, cooldown = 0.08, pitch_jitter = 0.06) -> bool`: Plays a one-shot effect. The same sound within `cooldown` seconds is skipped, so it's safe to call every frame. Returns false if skipped.
+- `play_music(name)` / `stop_music()` / `current_music()`: Music track; looping sounds loop. Calling `play_music` with the track already playing does nothing.
+- `play_stinger(name)`: A one-off cue (pass chime, failure sting); stops the music.
+- `start_ambience(name = "room_tone")` / `stop_ambience()`.
+- `say(speaker, text)`: Caption ("Doctor: ...") with the speaker's murmur under it. `speaker` is `Dialogue.DOCTOR` or `Dialogue.PATIENT`.
+- `enter_menu()`: Called by the menus: menu music, no room tone or heart monitor.
+- `enter_level(level_id)`: Called by `BaseLevel._ready()`: room tone, heart monitor, the doctor's intro line.
+- `set_failure(failure)`: Choose the sting and line for the next failure (a `Dialogue` entry such as `Dialogue.VOMIT`). Call just before `lose_level()`.
+- `toggle_mute()` / `set_muted(value)`: Mutes the Master bus (also the **M** key).
+- `beep_interval(stress) -> float` (static): Seconds between heart-monitor beeps.
+
+On its own it plays the pass / fail stings and lines (from `GameState.level_won` / `game_over`), a bonk on stress jumps of 4 or more, and a click for every button.
+
+### `Dialogue` (`scripts/audio/dialogue.gd`)
+Caption text: `LEVEL_INTRO`, `WIN_LINES`, `EXAM_COMPLETE_LINE`, `FAIL_LINES`, and the special failures `EYE_POKE`, `VOMIT`, `DISLOCATION`, `NECK_CRACK`, `SWALLOWED_TONGUE` (each `{"stinger", "speaker", "line"}`). `intro_for(level_id)` and `pick(lines)` helpers.
+
 ## Base Classes
 
 ### `BaseLevel` (`scripts/levels/BaseLevel.gd`)
@@ -72,12 +98,12 @@ Every level script extends this (`Node2D`).
 - `viewport_size_override: Vector2`: Fixed play-area size; tests set this.
 
 **Methods:**
-- `_ready()`: Sets `GameState.current_level_id`, clears stress and the game-over flag, connects the stress bar, and adds a `LevelOverlay`. Levels that override `_ready()` must call `super()`.
+- `_ready()`: Sets `GameState.current_level_id`, clears stress and the game-over flag, connects the stress bar, adds a `LevelOverlay`, and calls `AudioManager.enter_level()`. Levels that override `_ready()` must call `super()`.
 - `get_play_area_size() -> Vector2`: Size of the area the level lays out in (1152x648 by default).
 - `draw_backdrop()` / `draw_hud_bands(top_h, bottom_h)`: Draw the shared exam room and the bands behind HUD text (see PatientKit below).
 - `react(face, seconds)` / `patient_face(base) -> Dictionary`: Short patient reactions layered over a level's base expression.
 - `win_level()`: Calls `GameState.win_level()`.
-- `lose_level(reason)`: Emits `GameState.game_over` with the reason.
+- `lose_level(reason)`: Calls `GameState.lose_level(reason)`. For a special failure sound and line, call `AudioManager.set_failure(...)` first.
 
 ## Level Art
 
@@ -109,6 +135,4 @@ Added to every level by `BaseLevel._ready()`.
 
 ## Not built yet
 
-These were planned in earlier versions of this document but don't exist yet:
-- An `AudioManager` autoload (music, ambience, sound effects). There is no audio in the game yet.
-- A settings menu (the main menu's Settings button is a placeholder).
+- A settings menu (the main menu's Settings button is a placeholder), including volume sliders for the audio buses.

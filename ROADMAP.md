@@ -38,7 +38,7 @@
   - [x] Develop Level 3: Eye Movement - QWOP/OP arm control.
   - [x] Develop Level 4: Trigeminal (Sensation) - Mouse input lag mechanic.
   - [x] Develop Level 5: Facial Nerve (Expression).
-  - [ ] Initial pass on the ASMR audio soundscape and basic deadpan dialogue.
+  - [x] Initial pass on the ASMR audio soundscape and basic deadpan dialogue. *(Generated in code; captions + murmurs, no recorded voices yet.)*
 - **Dependencies:** MVP Core Systems, Basic 3D Environment.
 
 ### Milestone 3: Beta
@@ -50,7 +50,7 @@
   - [x] Develop Level 8: Accessory (Shoulder Strength).
   - [x] Develop Level 9: Hypoglossal (Tongue).
   - [ ] Implement the "Window of Distraction" vignettes.
-  - [ ] Finalize sound effects (rubber duck squeaks, OS startup sounds).
+  - [ ] Finalize sound effects (rubber duck squeaks, OS startup sounds). *(First pass done with original stand-ins; see docs/AUDIO.md.)*
   - [ ] Move the levels onto the 3D office and ragdoll characters.
 - **Dependencies:** Alpha Levels, Both Character Models integrated.
 

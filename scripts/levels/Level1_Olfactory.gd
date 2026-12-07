@@ -169,6 +169,7 @@ func _process(delta: float) -> void:
 	if current_hand_speed > SPEED_THRESHOLD:
 		var speed_excess = current_hand_speed - SPEED_THRESHOLD
 		GameState.add_stress(speed_excess * SPEED_STRESS_FACTOR * delta)
+		AudioManager.play_sfx("whoosh", 0.8)
 
 	# 4. Wandering Nose Position
 	if nose:
@@ -219,6 +220,7 @@ func _process(delta: float) -> void:
 					# Rapid stress increase if bad smell is too close
 					if dist < BAD_SMELL_STRESS_RANGE:
 						GameState.add_stress(BAD_SMELL_STRESS_RATE * delta)
+						AudioManager.play_sfx("blech", 1.5)
 
 				if dist < SMELL_RANGE:
 					# Inside smelling range
@@ -228,6 +230,8 @@ func _process(delta: float) -> void:
 					GameState.add_stress(TIME_STRESS_RATE * delta)
 
 					if progress >= 100.0:
+						AudioManager.play_sfx("sniff")
+						AudioManager.play_sfx("correct")
 						identified_vials.append(selected_vial)
 						selected_vial = ""
 						progress = 0.0

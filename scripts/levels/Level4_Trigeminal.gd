@@ -89,6 +89,7 @@ func _interact(is_sharp: bool) -> void:
 			(target_region["type"] == "sharp" and is_sharp)
 			or (target_region["type"] == "soft" and not is_sharp)
 		)
+		AudioManager.play_sfx("pin_tink" if is_sharp else "cotton_pat")
 
 		if is_correct:
 			feedback_text = "Correct! Patient felt " + target_region["type"]
@@ -96,6 +97,7 @@ func _interact(is_sharp: bool) -> void:
 				react({"eye_closed_l": 0.6, "eye_closed_r": 0.6, "smile_l": -0.5, "smile_r": -0.5})
 			else:
 				react({"smile_l": 0.6, "smile_r": 0.6})
+			AudioManager.play_sfx("correct")
 			current_region_index += 1
 			progress = (float(current_region_index) / float(REGIONS.size())) * 100.0
 			_update_ui()

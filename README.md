@@ -17,6 +17,7 @@ This repository represents the **Godot Engine migration** of the original game, 
 **Comprehensive Documentation:**
 - 🏗️ **[Architecture](docs/ARCHITECTURE.md)**: High-level system design and data flow.
 - 🎮 **[Gameplay Mechanics](docs/GAMEPLAY.md)**: Rules, win/lose conditions, and level overviews.
+- 🔊 **[Audio](docs/AUDIO.md)**: What plays when, and how the from-scratch sounds are generated.
 - 🔌 **[API Reference](docs/API.md)**: Documentation of major scripts and singletons.
 - 🐛 **[Debugging](docs/DEBUGGING.md)**: Common Godot 4 issues and how to use the profiler.
 - ⚡ **[Performance](docs/PERFORMANCE.md)**: Optimization tips and known bottlenecks.
@@ -99,7 +100,7 @@ Godot-Crane-Nerves/
 │   │   └── 08_AI_PROMPTS.md
 │   └── ...                       # Architecture, API, gameplay (all 9 levels), deployment docs
 ├── adr/                          # Architecture Decision Records
-├── assets/                       # Fonts (VT323); audio/sprite folders are empty so far
+├── assets/                       # Fonts (VT323) and generated audio (assets/audio/); no sprites yet
 ├── resources/                    # Custom Godot resources (empty so far)
 ├── scenes/
 │   ├── levels/                   # Level1_Olfactory.tscn ... Level9_Hypoglossal.tscn
@@ -108,6 +109,8 @@ Godot-Crane-Nerves/
 │   └── player/                   # Ragdoll character and 3D test player
 ├── scripts/
 │   ├── Singletons/GameState.gd   # Autoload: stress, unlocks, saved progress
+│   ├── Singletons/AudioManager.gd # Autoload: music, SFX, heart monitor, captions
+│   ├── audio/dialogue.gd         # Deadpan caption lines
 │   ├── level_manager.gd          # Autoload: scene changes, win/lose screens
 │   ├── levels/                   # BaseLevel.gd + one script per level
 │   ├── ui/level_overlay.gd       # Restart/Menu buttons, pause menu, result screens
@@ -115,6 +118,7 @@ Godot-Crane-Nerves/
 │   └── Character/, environments/ # Ragdoll and 3D office scripts
 ├── tests/                        # GUT unit and integration tests (run_tests.sh)
 ├── tools/install_gut.sh          # Downloads the GUT addon
+├── tools/generate_audio.py       # Generates every sound from scratch (numpy)
 └── README.md                     # This file
 ```
 

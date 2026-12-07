@@ -163,6 +163,7 @@ func toggle_muscle(index: int) -> void:
 	if index < 0 or index >= muscle_states.size():
 		return
 	muscle_states[index] = not muscle_states[index]
+	AudioManager.play_sfx("squish", 0.03)
 	_update_muscle_visuals()
 	_update_ui()
 
@@ -176,6 +177,7 @@ func submit_expression() -> void:
 
 	if is_correct:
 		feedback_text = "Correct! %s matched!" % target["name"]
+		AudioManager.play_sfx("correct")
 		react(face_for_muscles(muscle_states), 0.6)
 		current_expression_index += 1
 		progress = (float(current_expression_index) / float(TARGET_EXPRESSIONS.size()) * 100.0)

@@ -109,11 +109,14 @@ func step(delta: float, target: Vector2) -> void:
 	_move_segments(delta)
 
 	if tip_pos.y < SWALLOW_Y:
+		AudioManager.play_sfx("gulp")
+		AudioManager.set_failure(Dialogue.SWALLOWED_TONGUE)
 		_fail(SWALLOW_REASON)
 		return
 
 	if tip_pos.y < GURGLE_Y:
 		feedback_text = "*Gurgle* Too far back! The patient is choking."
+		AudioManager.play_sfx("gulp", 1.2)
 		GameState.add_stress(GURGLE_STRESS_PER_SEC * delta)
 	elif overstretched:
 		feedback_text = "The tongue doesn't go that far!"
@@ -121,6 +124,7 @@ func step(delta: float, target: Vector2) -> void:
 
 	if tip_vel.length() > WHIP_SPEED and _whip_cooldown <= 0.0:
 		feedback_text = "*Splat* Spit flies across the room."
+		AudioManager.play_sfx("spit")
 		GameState.add_stress(WHIP_STRESS)
 		_whip_cooldown = WHIP_COOLDOWN
 
@@ -166,6 +170,8 @@ func _check_target(delta: float) -> void:
 
 
 func _advance_target() -> void:
+	AudioManager.play_sfx("slurp")
+	AudioManager.play_sfx("correct")
 	hold_progress = 0.0
 	current_target_index += 1
 	if current_target_index >= TARGETS.size():
