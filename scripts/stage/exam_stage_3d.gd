@@ -17,8 +17,12 @@ const TABLE_SIZE: Vector3 = Vector3(2.6, 0.12, 1.0)
 
 ## Camera framings: [eye position, look-at point].
 const FRAMING_UPPER_BODY: Array[Vector3] = [Vector3(0.2, 1.8, 3.3), Vector3(0.2, 1.42, 0.42)]
+## Close-up of the face (mouth slightly below the centre, clear of the HUD).
+const FRAMING_FACE: Array[Vector3] = [Vector3(0.2, 1.95, 1.15), Vector3(0.2, 1.885, 0.5)]
 ## How far the camera drifts with the mouse (metres), like the prototype's parallax.
 const PARALLAX: Vector2 = Vector2(0.12, 0.05)
+## Gentler drift for close-ups.
+const PARALLAX_CLOSE: Vector2 = Vector2(0.02, 0.01)
 
 const GLOVE := Color(0.5, 0.36, 0.86)
 const SLEEVE := Color(0.95, 0.96, 0.98)
@@ -33,6 +37,7 @@ var hands: Array[Node3D] = []
 
 var _eye: Vector3
 var _look_at: Vector3
+var _parallax: Vector2 = PARALLAX
 
 
 func _init() -> void:
@@ -74,8 +79,9 @@ func _init() -> void:
 		hands.append(hand)
 
 
-## Points the camera: framing = [eye, look-at].
-func set_framing(framing: Array[Vector3]) -> void:
+## Points the camera: framing = [eye, look-at]. parallax = how far it drifts with the mouse.
+func set_framing(framing: Array[Vector3], parallax: Vector2 = PARALLAX) -> void:
+	_parallax = parallax
 	_eye = framing[0]
 	_look_at = framing[1]
 	# Set the transform directly: look_at() needs the camera to be in the tree already.
@@ -111,7 +117,7 @@ func _process(_delta: float) -> void:
 	# Gentle parallax with the mouse, always looking at the patient.
 	var mouse := get_viewport().get_mouse_position() if is_inside_tree() else Vector2.ZERO
 	var rel := (mouse / size - Vector2(0.5, 0.5)) * 2.0 if size.x > 0.0 else Vector2.ZERO
-	var target := _eye + Vector3(rel.x * PARALLAX.x, -rel.y * PARALLAX.y, 0.0)
+	var target := _eye + Vector3(rel.x * _parallax.x, -rel.y * _parallax.y, 0.0)
 	var eye := camera.position.lerp(target, 0.05)
 	camera.transform = Transform3D(Basis(), eye).looking_at(_look_at, Vector3.UP)
 

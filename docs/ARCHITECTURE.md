@@ -6,7 +6,7 @@ This document describes the high-level system design, data flow, and interaction
 
 Godot-Crane-Nerves is a Godot 4.1 game ported from a React prototype. It is a physics-based comedy game where the player performs cranial nerve exams. The primary mechanic revolves around managing "stress" and correctly executing deliberately awkward controls.
 
-**Current state:** the 9 playable levels are `Node2D` scenes. Level 8 (Accessory) is the 3D pilot: it shows the 3D doctor's office (`scenes/environments/doctors_office.tscn`) with a physics ragdoll patient (`PatientRagdoll`) through `ExamStage3D`, and draws its HUD in 2D on top. The other 8 levels still use the 2D PatientKit art; moving them onto the stage is planned (see [PROGRESS.md](../PROGRESS.md)). The old 3D test scene (`scenes/Main.tscn` with `scripts/player.gd`) is not used by the game.
+**Current state:** the 9 playable levels are `Node2D` scenes. Levels 8 (Accessory) and 9 (Hypoglossal) are the 3D pilots: they show the 3D doctor's office (`scenes/environments/doctors_office.tscn`) with a physics ragdoll patient (`PatientRagdoll`) through `ExamStage3D`, and draw their HUD in 2D on top. Level 8 frames the upper body and poses the ragdoll; Level 9 is a close-up of the face with a 3D tongue on the ragdoll's head. The other 7 levels still use the 2D PatientKit art; moving them onto the stage is planned (see [PROGRESS.md](../PROGRESS.md)). The old 3D test scene (`scenes/Main.tscn` with `scripts/player.gd`) is not used by the game.
 
 The architecture emphasizes:
 - **Global State Management:** Autoloads track the current level, stress, unlocks and saved progress.
@@ -49,6 +49,8 @@ Inside it:
 - The office scene, re-lit for a close shot, with its static people hidden. A box collider stands in for the table top, plus a floor.
 - `PatientRagdoll`, an **active ragdoll**. Each muscle applies a PD torque (`stiffness × angle error − damping × relative spin`, capped, scaled by the body's inertia) toward a target pose, plus a torque that holds up the weight of everything it carries; the opposite torque goes to the parent body. The shoulders, elbows and wrists are welded `Generic6DOFJoint3D`s; unlocking them lets the arm hang. The legs are frozen (he is sitting). Ragdoll bodies are on collision layer 2 and only collide with the world (layer 1), not each other.
 - A camera on the doctor's side, and two gloved hands the level places each frame.
+
+Level 9 keeps its tongue simulation in 2D "mouth-local" units and maps it into the head's 3D space (`to_head_space()`); the mouse is mapped back the other way using the mouth's current on-screen position, so the tip still chases the cursor while the head and camera move.
 
 A level drives it each frame: it sets the patient's pose and face from its own mechanic, places the hands, and on a catastrophe switches muscles off so the patient flops. `LevelManager` waits `result_screen_delay` before showing the result screen (which pauses the tree and so stops physics), so the flop can be seen.
 

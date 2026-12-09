@@ -102,7 +102,7 @@ Every level script extends this (`Node2D`).
 **Methods:**
 - `_ready()`: Sets `GameState.current_level_id`, clears stress and the game-over flag, connects the stress bar, adds a `LevelOverlay`, and calls `AudioManager.enter_level()`. Levels that override `_ready()` must call `super()`.
 - `get_play_area_size() -> Vector2`: Size of the area the level lays out in (1152x648 by default).
-- `add_exam_stage() -> ExamStage3D`: Puts the 3D exam room behind the level (call it before `super._ready()`); the level keeps drawing its HUD on top. Used by Level 8.
+- `add_exam_stage() -> ExamStage3D`: Puts the 3D exam room behind the level (call it before `super._ready()`); the level keeps drawing its HUD on top. Used by Levels 8 and 9.
 - `draw_backdrop()` / `draw_hud_bands(top_h, bottom_h)`: Draw the shared 2D exam room and the bands behind HUD text (see PatientKit below).
 - `react(face, seconds)` / `patient_face(base) -> Dictionary`: Short patient reactions layered over a level's base expression.
 - `win_level()`: Calls `GameState.win_level()`.
@@ -115,12 +115,17 @@ A `SubViewportContainer` with its own 3D world: the doctor's office, a `PatientR
 
 - `patient: PatientRagdoll`, `camera: Camera3D`, `office: Node3D`, `hands: Array[Node3D]` ([0] screen-left, [1] screen-right).
 - `place_hand(index, at, from_direction, pressure)`: Shows a glove at a world point, with its sleeve running off toward `from_direction`; pressure (0-100) squashes the glove.
-- `hide_hands()`, `set_framing([eye, look_at])`, `to_screen(world) -> Vector2` (for 2D overlays).
+- `hide_hands()`, `to_screen(world) -> Vector2` (for 2D overlays).
+- `set_framing([eye, look_at], parallax = PARALLAX)`: Points the camera. Framings: `FRAMING_UPPER_BODY` (Level 8) and `FRAMING_FACE` (Level 9, with `PARALLAX_CLOSE`).
+
+### `Tongue3D` (`scripts/stage/tongue_3d.gd`)
+A tapering 3D tongue drawn through a chain of points (root first). No physics of its own: `set_points(points)` each frame, `tip()`, `point_count()`. Level 9 attaches one to the patient's head.
 
 ### `PatientRagdoll` (`scripts/Character/PatientRagdoll.gd`)
 Extends `RagdollCharacter`. A seated active ragdoll built in code: frozen legs, and a torso, head, clavicles and arms that are rigid bodies held up by "muscles" (spring-damper torques toward a target pose). Weak or switched-off muscles let parts flop under real physics.
 
 - `tone`, `stress`, `strain`, `smile` (0-1): Muscle strength and the face (flush, brows, mouth).
+- `mouth_open` (0-1): Opens the mouth wide (lips, dark cavity, top teeth). `MOUTH` is the mouth's centre in head space; `mouth_point()` gives it in world space.
 - `set_shrug(side, amount)` (side 0 = left, 1 = right; amount -1..1), `set_head_turn(amount)` (+1 = toward screen-right).
 - `set_muscle_offset(part, basis)`, `set_muscle_strength(part, strength)`, `set_joint_locked(joint, locked)`.
 - `poke(part, impulse)`: A shove; the muscles pull it back.
@@ -131,7 +136,7 @@ Extends `RagdollCharacter`. A seated active ragdoll built in code: frozen legs, 
 ## Level Art
 
 ### `PatientKit` (`scripts/art/patient_kit.gd`)
-Static drawing helpers used by the 2D levels (all but Level 8); there are no image assets. See [Architecture](ARCHITECTURE.md#level-art-patientkit).
+Static drawing helpers used by the 2D levels (1-7); there are no image assets. See [Architecture](ARCHITECTURE.md#level-art-patientkit).
 
 - `draw_room(canvas, size)`: Exam-room backdrop.
 - `draw_hud_bands(canvas, size, top_h, bottom_h)`: Translucent bands behind HUD text.

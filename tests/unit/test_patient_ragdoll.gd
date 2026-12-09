@@ -109,3 +109,18 @@ func test_does_not_add_stress_by_itself():
 	_patient.poke("Head", Vector3(3, 0, 0))
 	await _settle(30)
 	assert_eq(GameState.stress, 0.0, "Stress is the level's job, not the ragdoll's")
+
+
+func test_mouth_opens_and_closes():
+	_patient.mouth_open = 1.0
+	_patient._process(0.0)
+	var open_mouth := _patient.head.get_node("OpenMouth") as Node3D
+	assert_true(open_mouth.visible, "Open mouth shows")
+	_patient.mouth_open = 0.0
+	_patient._process(0.0)
+	assert_false(open_mouth.visible, "Closed again")
+	assert_almost_eq(
+		_patient.mouth_point(),
+		_patient.head.global_transform * PatientRagdoll.MOUTH,
+		Vector3.ONE * 0.0001
+	)

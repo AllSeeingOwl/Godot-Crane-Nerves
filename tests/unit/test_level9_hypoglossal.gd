@@ -116,3 +116,58 @@ func test_swallowing_tongue_fails() -> void:
 	assert_signal_emitted_with_parameters(
 		GameState, "game_over", [Level9Hypoglossal.SWALLOW_REASON]
 	)
+
+
+# --- 3D stage ---
+
+
+func test_level_runs_on_the_3d_stage() -> void:
+	assert_not_null(level.stage, "Level 9 shows the 3D exam room")
+	assert_not_null(level.tongue, "There's a 3D tongue")
+	assert_eq(level.tongue.get_parent(), level.stage.patient.head, "It's attached to the head")
+	assert_eq(level.tongue.point_count(), Level9Hypoglossal.SEGMENT_COUNT + 2, "Root, segments, tip")
+	assert_eq(level.stage.patient.mouth_open, 1.0, "The patient says 'ahh'")
+
+
+func test_3d_tongue_follows_the_simulation() -> void:
+	_aim(Vector2(0, 120), 2.0)
+	level._update_stage()
+	var tip := level.tongue.tip()
+	assert_almost_eq(tip, Level9Hypoglossal.to_head_space(level.tip_pos), Vector3.ONE * 0.0001)
+	assert_gt(tip.z, PatientRagdoll.MOUTH.z + 0.03, "Sticking it out brings it toward the doctor")
+	assert_lt(tip.y, PatientRagdoll.MOUTH.y - 0.02, "and it droops")
+	_aim(Vector2(-110, 20), 2.0)
+	level._update_stage()
+	assert_lt(level.tongue.tip().x, -0.05, "Reaching left moves it screen-left")
+
+
+func test_mouse_mapping_round_trips() -> void:
+	# With no rendered viewport yet the mapping is still invertible.
+	for p in [Vector2.ZERO, Vector2(-110, 20), Vector2(0, 120)]:
+		var back := level.screen_to_mouth(level.mouth_to_screen(p))
+		assert_lt(back.distance_to(p), 15.0, "Screen <-> mouth mapping is close for %s" % p)
+
+
+func test_gurgling_tilts_the_head_back() -> void:
+	var spot := Vector2(0, Level9Hypoglossal.GURGLE_Y - 10)
+	level.tip_pos = spot
+	level.step(DT, spot)
+	level._update_stage()
+	var offset: Basis = level.stage.patient.muscles["Head"]["offset"]
+	assert_gt(offset.z.y, 0.1, "The face tips up")
+	assert_eq(level.stage.patient.strain, 1.0, "He strains")
+
+
+func test_swallowing_makes_the_patient_slump() -> void:
+	_aim(Vector2(0, -150), 3.0)
+	assert_false(level.tongue.visible, "The tongue is gone")
+	for part in level.stage.patient.muscles:
+		assert_eq(level.stage.patient.muscles[part]["strength"], 0.0, "%s goes limp" % part)
+
+
+func test_winning_closes_the_mouth_and_smiles() -> void:
+	for i in range(Level9Hypoglossal.TARGETS.size()):
+		_aim(_target_pos(i), 3.0)
+	assert_eq(level.stage.patient.mouth_open, 0.0, "Mouth closes")
+	assert_eq(level.stage.patient.smile, 1.0, "He smiles")
+	assert_false(level.tongue.visible, "Tongue back in")
