@@ -5,9 +5,18 @@
 
 ## Project Description
 
-**Cranial Nerve Crisis** is a physics-based comedy game where the player performs a delicate 12-part cranial nerve exam on a patient. It is heavily inspired by titles like *QWOP*, *Surgeon Simulator*, and *Getting Over It with Bennett Foddy*. The core mechanics involve deliberately convoluted controls and absurd, extreme physics reactions.
+**Cranial Nerve Crisis** is a physics-based comedy game about being a very clumsy doctor. You use awkward
+controls to perform twelve steps of a cranial nerve exam, and simple-looking actions can go hilariously
+wrong. The challenge is to stay in control while the patient and every limb around them react with exaggerated
+physics.
 
-This repository represents the **Godot Engine migration** of the original game, which was initially prototyped in React. The current markdown files in this repository serve as the source of truth for game mechanics, variable names, math logic, and design parameters. The goal is to rebuild the game natively in Godot to leverage its physics and rendering engines while preserving the exact "ambient dread" and comedic frustration of the original prototype.
+The goal is not to make an exact medical simulation. The game deliberately makes procedures harder than
+they should be, mixing quiet medical-asylum atmosphere with chaotic, absurd failures.
+
+[Play the browser version](https://allseeingowl.github.io/Godot-Crane-Nerves/).
+
+This repository is the Godot version of a game that began as a web prototype. The design and migration
+documents below preserve the game's mechanics and "ambient dread" as the project is developed.
 
 ## Quick Start & Documentation
 
